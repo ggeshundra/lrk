@@ -1,0 +1,13 @@
+default:
+  tags:
+    - docker # do not change it!!
+
+
+stages:
+  - example
+
+example:   
+  image: gcc # Choose the image you need
+  stage: example
+  script:
+    - echo "Hello World!"
