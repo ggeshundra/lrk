@@ -6,65 +6,34 @@
 
 namespace lr {
 
-// Concatenate two sets of lookahead symbol sequences, ensuring that the
-// concatenated sequences do not exceed the lookahead size.
-std::unordered_set<Lookahead> Grammar::LookaheadConcat(
-    const std::unordered_set<Lookahead>& first,
-    const std::unordered_set<Lookahead>& second) const {
-  std::unordered_set<Lookahead> result;
-  for (const Lookahead& first_part : first) {
-    // Simple case is processed here
-    if (first_part.Size() == lookahead_size) {
-      result.insert(first_part);
-      continue;
-    }
-    for (const Lookahead& second_part : second) {
-      Lookahead concatenated;
-      std::size_t concat_size =
-          std::min(first_part.Size() + second_part.Size(), lookahead_size);
-      // concatenated.symbols.reserve(concat_size);
-      auto inserter = [&concatenated, concat_size](const Lookahead& part) {
-        for (const Symbol& sym : part.symbols) {
-          if (concatenated.Size() >= concat_size) {
-            break;
-          }
-          concatenated.symbols.push_back(sym);
-        }
-      };
-      inserter(first_part);
-      inserter(second_part);
-      result.insert(concatenated);
-    }
-  }
-  return result;
-}
-
 void Grammar::InitializeFirstSets() const {
+  if (lookahead_size == 0) {
+    return;
+  }
   for (const Symbol& term : terminals) {
-    first_sets[term].insert(Lookahead({term}));
+    first_sets[term].insert({lookahead_size, term});
   }
   for (const Symbol& nonterm : nonterminals) {
     first_sets[nonterm] = {};
   }
 
-  std::unordered_map<Lookahead, std::unordered_set<Lookahead>> last_iteration;
+  std::unordered_map<Symbol, std::unordered_set<Lookahead>> last_iteration;
   while (last_iteration != first_sets) {
     last_iteration = first_sets;
 
     for (const Production& prod : productions) {
-      std::unordered_set<Lookahead> found_lookaheads = {{}};
-
+      std::unordered_set<Lookahead> found_lookaheads = {{lookahead_size}};
       for (const Symbol& sym : prod.rhs) {
-        found_lookaheads = LookaheadConcat(found_lookaheads, first_sets[sym]);
+        found_lookaheads =
+            LookaheadSetsConcat(found_lookaheads, first_sets[sym]);
       }
-
       first_sets[prod.lhs].insert(found_lookaheads.begin(),
                                   found_lookaheads.end());
     }
   }
 }
 
-// Get the Closure
+// Evaluate the CLOSURE function
 std::unordered_set<Item> Grammar::GetClosure(
     const std::unordered_set<Item>& kernel_items) const {
   std::unordered_set<Item> closure = kernel_items;
@@ -78,23 +47,28 @@ std::unordered_set<Item> Grammar::GetClosure(
     if (curr_item.dot_position >= curr_item.production->rhs.size()) {
       continue;
     }
-    Symbol next_symbol = curr_item.production->rhs[curr_item.dot_position];
-    if (next_symbol.is_terminal) {
+    Symbol nonterm = curr_item.production->rhs[curr_item.dot_position];
+    if (nonterm.is_terminal) {
       continue;
     }
 
-    std::unordered_set<Lookahead> possible_lookaheads = {{}};
-    for (std::size_t i = curr_item.dot_position + 1;
-         i < curr_item.production->rhs.size(); ++i) {
-      Symbol lookahead_sym = curr_item.production->rhs[i];
+    std::unordered_set<Lookahead> possible_lookaheads = {{lookahead_size}};
+    if (lookahead_size != 0) {
+      for (std::size_t i = curr_item.dot_position + 1;
+           i < curr_item.production->rhs.size(); ++i) {
+        Symbol sym = curr_item.production->rhs[i];
+        possible_lookaheads =
+            LookaheadSetsConcat(possible_lookaheads, first_sets.at(sym));
+      }
+      if (possible_lookaheads.empty()) {
+        possible_lookaheads.insert({lookahead_size});
+      }
       possible_lookaheads =
-          LookaheadConcat(possible_lookaheads, first_sets[lookahead_sym]);
+          LookaheadSetsConcat(possible_lookaheads, curr_item.lookaheads);
     }
-    possible_lookaheads =
-        LookaheadConcat(possible_lookaheads, curr_item.lookaheads);
 
     std::vector<const Production*> derived_productions =
-        productions_derived_from.at(next_symbol);
+        productions_derived_from.at(nonterm);
     for (const Production* prod : derived_productions) {
       Item new_item{prod, 0, possible_lookaheads};
       closure.insert(new_item);
@@ -131,13 +105,13 @@ void Grammar::AugmentStartSymbol() {
   new_start.name.append(apostrophe_new_start, '\'');
   nonterminals.insert(new_start);
   symbols.insert(new_start);
-  productions.push_back(Production{new_start, {start_symbol}, 0});
+  productions[0] = Production{new_start, {start_symbol}, 0};
   start_symbol = new_start;
 }
 
 Grammar::Grammar(const std::vector<Production>& prods,
                  std::size_t lookahead_size)
-    : start_symbol("S"), lookahead_size(lookahead_size) {
+    : start_symbol("placeholder"), lookahead_size(lookahead_size) {
   if (prods.empty()) {
     throw std::invalid_argument("Production list cannot be empty");
   }
@@ -152,8 +126,11 @@ Grammar::Grammar(const std::vector<Production>& prods,
   start_symbol = prods[0].lhs;
   start_symbol.is_terminal = false;
 
+  productions.push_back(Production{
+      {"placeholder"}, {}, 0});  // Placeholder for augmented start symbol
   for (const Production& prod : prods) {
     Production to_add = prod;
+    to_add.index = productions.size();
     to_add.lhs.is_terminal = false;
     for (Symbol& sym : to_add.rhs) {
       sym.is_terminal = false;

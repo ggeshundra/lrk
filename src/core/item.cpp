@@ -1,5 +1,7 @@
 #include "item.hpp"
 
+#include <queue>
+
 namespace lr {
 
 bool Item::operator==(const Item& other) const {

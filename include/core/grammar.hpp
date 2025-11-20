@@ -16,16 +16,9 @@ struct Grammar {
   std::vector<Production> productions;
   std::unordered_map<Symbol, std::vector<const Production*>>
       productions_derived_from;
-  mutable std::unordered_map<Lookahead, std::unordered_set<Lookahead>>
-      first_sets;
+  mutable std::unordered_map<Symbol, std::unordered_set<Lookahead>> first_sets;
   Symbol start_symbol;
   const std::size_t lookahead_size;
-
-  std::unordered_set<Lookahead> LookaheadConcat(
-      const std::unordered_set<Lookahead>& first,
-      const std::unordered_set<Lookahead>& second) const;
-
-  std::unordered_set<Lookahead> GetFirstSet(const Lookahead& lookahead) const;
 
   void InitializeFirstSets() const;
 

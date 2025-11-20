@@ -2,6 +2,8 @@
 
 #include <deque>
 #include <string>
+#include <unordered_set>
+#include <vector>
 
 namespace lr {
 
@@ -19,6 +21,7 @@ struct Symbol {
 
 struct Lookahead {
   std::deque<Symbol> symbols;
+  const std::size_t lookahead_size;
 
   std::size_t Size() const;
 
@@ -27,22 +30,35 @@ struct Lookahead {
   template <typename Insertable>
   void InsertSymbols(const Insertable& insertable) {
     if constexpr (std::is_same_v<std::decay_t<Insertable>, Symbol>) {
+      if (Size() >= lookahead_size) {
+        return;
+      }
       symbols.push_back(insertable);
     } else {
       for (const auto& sym : insertable) {
+        if (Size() >= lookahead_size) {
+          return;
+        }
         symbols.push_back(sym);
       }
     }
   }
 
-  Lookahead();
+  Lookahead(std::size_t lookahead_size);
 
-  template <typename First, typename... Other>
-  Lookahead(const First& first, const Other&... other) {
-    InsertSymbols(first);
+  Lookahead(const Lookahead& other);
+
+  template <typename... Insertables>
+    requires((!std::is_same_v<std::decay_t<Insertables>, Lookahead>) && ...)
+  Lookahead(std::size_t lookahead_size, const Insertables&... other)
+      : lookahead_size(lookahead_size) {
     (InsertSymbols(other), ...);
   }
 };
+
+std::unordered_set<Lookahead> LookaheadSetsConcat(
+    const std::unordered_set<Lookahead>& first,
+    const std::unordered_set<Lookahead>& second);
 
 }  // namespace lr
 
@@ -57,9 +73,22 @@ struct hash<lr::Symbol> {
 };
 
 template <>
+struct hash<std::vector<lr::Symbol>> {
+  std::size_t operator()(
+      const std::vector<lr::Symbol>& symbols) const noexcept {
+    std::size_t hash = 0;
+    for (const lr::Symbol& sym : symbols) {
+      hash <<= 1;
+      hash ^= std::hash<lr::Symbol>()(sym);
+    }
+    return hash;
+  }
+};
+
+template <>
 struct hash<lr::Lookahead> {
   std::size_t operator()(const lr::Lookahead& lookahead) const noexcept {
-    std::size_t hash = 0;
+    std::size_t hash = std::hash<std::size_t>()(lookahead.lookahead_size);
     for (const lr::Symbol& sym : lookahead.symbols) {
       hash <<= 1;
       hash ^= std::hash<lr::Symbol>()(sym);

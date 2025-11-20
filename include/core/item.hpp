@@ -25,8 +25,19 @@ struct hash<lr::Item> {
     std::size_t hash = std::hash<const lr::Production*>()(item.production) ^
                        std::hash<std::size_t>()(item.dot_position);
     for (const lr::Lookahead& lookahead : item.lookaheads) {
-      hash <<= 1;
       hash ^= std::hash<lr::Lookahead>()(lookahead);
+    }
+    return hash;
+  }
+};
+
+template <>
+struct hash<std::unordered_set<lr::Item>> {
+  std::size_t operator()(
+      const std::unordered_set<lr::Item>& items) const noexcept {
+    std::size_t hash = 0;
+    for (const lr::Item& item : items) {
+      hash ^= std::hash<lr::Item>()(item);
     }
     return hash;
   }
