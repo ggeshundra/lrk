@@ -4,6 +4,10 @@
 
 namespace lr {
 
+bool Production::operator==(const Production& other) const {
+  return lhs == other.lhs && rhs == other.rhs && index == other.index;
+}
+
 Production::Production(const Symbol& lhs, const std::vector<Symbol>& rhs,
                        std::size_t index)
     : lhs(lhs), rhs(rhs), index(index) {

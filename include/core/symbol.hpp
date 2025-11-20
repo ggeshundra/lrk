@@ -1,14 +1,14 @@
 #pragma once
 
+#include <deque>
 #include <string>
-#include <vector>
 
 namespace lr {
 
 struct Symbol {
   std::string name;
   bool is_terminal = true;
-  bool is_eow = false;  // end_of_word
+  // bool is_eow = false;  // end_of_word, deprecated
 
   bool operator==(const Symbol& other) const;
 
@@ -18,11 +18,30 @@ struct Symbol {
 };
 
 struct Lookahead {
-  std::vector<Symbol> symbols;
+  std::deque<Symbol> symbols;
 
   std::size_t Size() const;
 
   bool operator==(const Lookahead& other) const;
+
+  template <typename Insertable>
+  void InsertSymbols(const Insertable& insertable) {
+    if constexpr (std::is_same_v<std::decay_t<Insertable>, Symbol>) {
+      symbols.push_back(insertable);
+    } else {
+      for (const auto& sym : insertable) {
+        symbols.push_back(sym);
+      }
+    }
+  }
+
+  Lookahead();
+
+  template <typename First, typename... Other>
+  Lookahead(const First& first, const Other&... other) {
+    InsertSymbols(first);
+    (InsertSymbols(other), ...);
+  }
 };
 
 }  // namespace lr

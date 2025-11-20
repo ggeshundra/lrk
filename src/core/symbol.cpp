@@ -17,4 +17,6 @@ bool Lookahead::operator==(const Lookahead& other) const {
   return symbols == other.symbols;
 }
 
+Lookahead::Lookahead() = default;
+
 }  // namespace lr
