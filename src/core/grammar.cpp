@@ -9,6 +9,12 @@ namespace lr {
 
 void Grammar::InitializeFirstSets() const {
   if (lookahead_size == 0) {
+    for (const Symbol& term : terminals) {
+      first_sets[term].insert({1ul, term});
+    }
+    for (const Symbol& nonterm : nonterminals) {
+      first_sets[nonterm] = {{1ul}};
+    }
     return;
   }
   for (const Symbol& term : terminals) {
@@ -36,7 +42,7 @@ void Grammar::InitializeFirstSets() const {
 
 std::unordered_set<Lookahead> Grammar::GetFirstSet(
     const Lookahead& lookahead) const {
-  std::unordered_set<Lookahead> result_first_set = {{lookahead_size}};
+  std::unordered_set<Lookahead> result_first_set = {{lookahead.lookahead_size}};
   for (const Symbol& sym : lookahead.symbols) {
     result_first_set =
         LookaheadSetsConcat(result_first_set, first_sets.at(sym));

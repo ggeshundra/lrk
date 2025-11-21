@@ -16,12 +16,17 @@ struct Symbol {
 
   bool IsEpsilon() const;
 
-  Symbol(const std::string& name, bool is_terminal = true);
+  Symbol(const std::string& name = "", bool is_terminal = true);
 };
 
+// A wrapper class for a string of symbols. Is a proper lookahead_size lookahead
+// sequence, if all the inserted symbols are terminals. If nonterminals are
+// inserted, then the struct may only be used in passing to GetFirstSet()
+// function in Grammar class
 struct Lookahead {
   std::deque<Symbol> symbols;
   const std::size_t lookahead_size;
+  bool only_terminals = true;
 
   std::size_t Size() const;
 
@@ -30,14 +35,20 @@ struct Lookahead {
   template <typename Iterable>
   void InsertSymbols(const Iterable& iterable) {
     if constexpr (std::is_same_v<std::decay_t<Iterable>, Symbol>) {
-      if (Size() >= lookahead_size) {
+      if (only_terminals && Size() >= lookahead_size) {
         return;
+      }
+      if (!iterable.is_terminal) {
+        only_terminals = false;
       }
       symbols.push_back(iterable);
     } else {
-      for (const auto& sym : iterable) {
-        if (Size() >= lookahead_size) {
+      for (const Symbol& sym : iterable) {
+        if (only_terminals && Size() >= lookahead_size) {
           return;
+        }
+        if (!sym.is_terminal) {
+          only_terminals = false;
         }
         symbols.push_back(sym);
       }
@@ -47,7 +58,6 @@ struct Lookahead {
   Lookahead(std::size_t lookahead_size);
 
   template <typename... Iterables>
-    requires((!std::is_same_v<std::decay_t<Iterables>, Lookahead>) && ...)
   Lookahead(std::size_t lookahead_size, const Iterables&... other)
       : lookahead_size(lookahead_size) {
     (InsertSymbols(other), ...);
@@ -55,7 +65,8 @@ struct Lookahead {
 };
 
 // Concatenate two sets of lookahead symbol sequences, ensuring that the
-// concatenated sequences do not exceed the lookahead size.
+// concatenated sequences do not exceed the lookahead size. Lookahead size is
+// retrieved from the first set of Lookaheads
 std::unordered_set<Lookahead> LookaheadSetsConcat(
     const std::unordered_set<Lookahead>& first,
     const std::unordered_set<Lookahead>& second);
@@ -63,7 +74,6 @@ std::unordered_set<Lookahead> LookaheadSetsConcat(
 }  // namespace lr
 
 namespace std {
-
 template <>
 struct hash<lr::Symbol> {
   std::size_t operator()(const lr::Symbol& sym) const noexcept {

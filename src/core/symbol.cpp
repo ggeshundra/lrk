@@ -14,7 +14,7 @@ Symbol::Symbol(const std::string& name, bool is_terminal)
 std::size_t Lookahead::Size() const { return symbols.size(); }
 
 bool Lookahead::operator==(const Lookahead& other) const {
-  return symbols == other.symbols;
+  return symbols == other.symbols && lookahead_size == other.lookahead_size;
 }
 
 Lookahead::Lookahead(std::size_t lookahead_size)

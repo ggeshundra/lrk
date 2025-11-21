@@ -10,12 +10,14 @@ include_directories(${CMAKE_SOURCE_DIR}/include/core
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
 add_executable(lrgen
-  src/core/grammar.cpp
   src/core/symbol.cpp
   src/core/production.cpp
   src/core/item.cpp
+  src/core/grammar.cpp
+  src/generator/lr_automaton.cpp
   src/format/core_format.cpp
   src/format/automata_format.cpp
-  src/generator/lr_automaton.cpp
+  src/core/lr_table.cpp
+  src/format/table_format.cpp
   src/generator/gen_main.cpp
 )

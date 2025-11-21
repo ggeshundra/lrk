@@ -1,9 +1,10 @@
 #include <fstream>
 #include <iostream>
+#include <sstream>
 
 #include "automata_format.hpp"
 #include "cxxopts.hpp"
-#include "lr_automaton.hpp"
+#include "table_format.hpp"
 
 auto ParseArguments(int argc, char** argv) {
   cxxopts::Options options("LRGen", "Generator of LR compiler");
@@ -13,34 +14,35 @@ auto ParseArguments(int argc, char** argv) {
       cxxopts::value<std::string>())(
       "out-automaton", "Output file path with LR automaton in dot format",
       cxxopts::value<std::string>()->default_value("lr-aut.dot"))(
+      "out-table", "Output file path with LR table in md format",
+      cxxopts::value<std::string>()->default_value("lr-table.md"))(
       "h,help", "Print help page");
   return options.parse(argc, argv);
 }
 
 void HelpPage() {
-  std::cout << "-l --lookahead\nLookahead size\n";
+  std::cout << "-l --lookahead\nLookahead size, default is 1\n";
   std::cout << "--in\nInput file path with grammar productions\n";
-  std::cout
-      << "--out-automaton\nOutput file path with LR automaton in dot format\n";
+  std::cout << "--out-automaton\nOutput file path with LR automaton in dot "
+               "format, default is \'lr-aut.dot\'\n";
+  std::cout << "--out-table\nOutput file path with LR table in md format, "
+               "default is \'lr-table.md\'\n";
   std::cout << "-h --help\nPrint help page\n";
 }
 
-void ThrowProductionPresentationException() {
+void ThrowProductionPresentationException(const std::string& line) {
   throw std::invalid_argument(
-      "Example of valid grammar productions format:\n S -> a | b S | ε");
+      "Error in line " + line +
+      "\nExample of valid grammar productions format:\n S -> a | b S | ε");
 }
 
 void PushProduction(std::vector<lr::Production>& productions, lr::Symbol& lhs,
-                    std::vector<lr::Symbol>& rhs) {
-  static std::size_t index = 1;
-
+                    std::vector<lr::Symbol>& rhs, const std::string& line) {
   if (rhs.empty()) {
-    ThrowProductionPresentationException();
+    ThrowProductionPresentationException(line);
   }
-  productions.push_back(lr::Production{lhs, rhs, index});
+  productions.push_back(lr::Production{lhs, rhs, 0});
   rhs.clear();
-
-  ++index;
 }
 
 std::vector<lr::Production> ParseProductions(const std::string& in_path) {
@@ -49,70 +51,50 @@ std::vector<lr::Production> ParseProductions(const std::string& in_path) {
   std::ifstream in_file(in_path);
   std::string line;
   while (std::getline(in_file, line)) {
-    bool lhs_reading = true;
-    int arrow_pieces_to_find = 2;
-    lr::Symbol lhs{""};
-    std::vector<lr::Symbol> rhs;
-    lr::Symbol rhs_buffer{""};
-    for (char c : line) {
-      if (c == ' ') {
-        if (lhs_reading) {
-          if (!lhs.name.empty()) {
-            lhs_reading = false;
-          }
+    try {
+      std::istringstream line_stream(line);
+      lr::Symbol lhs;
+      std::string arrow;
+      line_stream >> lhs.name >> arrow;
+      if (arrow != "->") {
+        ThrowProductionPresentationException(line);
+      }
+
+      std::vector<lr::Symbol> rhs;
+      lr::Symbol rhs_part;
+      while (line_stream >> rhs_part.name) {
+        if (rhs_part.name == "|") {
+          PushProduction(productions, lhs, rhs, line);
           continue;
         }
-        if (rhs_buffer.name == "|") {
-          PushProduction(productions, lhs, rhs);
-          rhs_buffer.name.clear();
-          continue;
-        }
-        if (!rhs_buffer.name.empty()) {
-          rhs.push_back(rhs_buffer);
-          rhs_buffer.name.clear();
-        }
-        continue;
+        rhs.push_back(rhs_part);
       }
-      if (lhs_reading) {
-        lhs.name.push_back(c);
-        continue;
-      }
-      if (arrow_pieces_to_find == 2) {
-        if (c != '-') {
-          ThrowProductionPresentationException();
-        }
-        --arrow_pieces_to_find;
-        continue;
-      }
-      if (arrow_pieces_to_find == 1) {
-        if (c != '>') {
-          ThrowProductionPresentationException();
-        }
-        --arrow_pieces_to_find;
-        continue;
-      }
-      rhs_buffer.name.push_back(c);
+      PushProduction(productions, lhs, rhs, line);
+    } catch (...) {
+      ThrowProductionPresentationException(line);
     }
-    if (!rhs_buffer.name.empty()) {
-      rhs.push_back(rhs_buffer);
-    }
-    PushProduction(productions, lhs, rhs);
   }
   return productions;
 }
 
 int Generate(std::size_t lookahead, const std::string& in_path,
-             const std::string& out_automaton) {
+             const std::string& out_automaton, const std::string& out_table) {
   try {
     std::vector<lr::Production> productions = ParseProductions(in_path);
     lr::Grammar grammar{productions, lookahead};
     lr::LRAutomaton automaton{grammar};
+    lr::LRTable table{automaton};
 
     std::ofstream out_automaton_file{out_automaton};
     out_automaton_file << automaton << "\n";
 
+    std::ofstream out_table_file{out_table};
+    out_table_file << table << "\n";
+
     std::cout << "LR(" << lookahead << ")-automaton is saved to \'"
               << out_automaton << "\'\n";
+    std::cout << "LR(" << lookahead << ")-table is saved to \'" << out_table
+              << "\'\n";
   } catch (std::exception& e) {
     std::cerr << e.what() << "\n";
     return 1;
@@ -128,8 +110,9 @@ int main(int argc, char* argv[]) {
       return 0;
     }
     if (!options_parsed.contains("in")) {
-      std::cerr << "Please, enter file with grammar productions with --in flag "
-                   "or use -h to show the help page\n";
+      std::cerr
+          << "Please, enter file path with grammar productions with --in flag "
+             "or use -h to show the help page\n";
       return 1;
     }
 
@@ -137,8 +120,9 @@ int main(int argc, char* argv[]) {
     std::string in_path = options_parsed["in"].as<std::string>();
     std::string out_automaton =
         options_parsed["out-automaton"].as<std::string>();
+    std::string out_table = options_parsed["out-table"].as<std::string>();
 
-    return Generate(lookahead, in_path, out_automaton);
+    return Generate(lookahead, in_path, out_automaton, out_table);
   } catch (std::exception& e) {
     std::cerr << e.what() << "\n";
     return 1;

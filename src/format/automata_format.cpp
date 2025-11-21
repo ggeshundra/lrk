@@ -3,11 +3,10 @@
 namespace lr {
 
 std::ostream& operator<<(std::ostream& out, const LRAutomaton& automaton) {
-  out << "digraph G {\n  node [shape=record]\n";
+  out << "digraph LR-Automaton {\n  node [shape=record]\n";
   for (std::size_t i = 0; i < automaton.states.size(); ++i) {
     const LRAutomaton::State& state = automaton.states[i];
-    out << "  " << std::to_string(i) << " [label=\"{I" << std::to_string(i)
-        << "\\n";
+    out << "  " << i << " [label=\"{I" << i << "\\n";
     std::size_t idx = 0;
     for (const Item& item : state.kernel_items) {
       out << item;
@@ -36,8 +35,7 @@ std::ostream& operator<<(std::ostream& out, const LRAutomaton& automaton) {
   for (std::size_t i = 0; i < automaton.states.size(); ++i) {
     const LRAutomaton::State& state = automaton.states[i];
     for (const auto& [label, to] : state.transitions) {
-      out << "  " << std::to_string(i) << " -> " << std::to_string(to)
-          << " [label=\"" << label << "\"]\n";
+      out << "  " << i << " -> " << to << " [label=\"" << label << "\"]\n";
     }
   }
   out << "}\n";
