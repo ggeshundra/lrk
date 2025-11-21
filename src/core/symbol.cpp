@@ -22,8 +22,6 @@ Lookahead::Lookahead(std::size_t lookahead_size)
 
 Lookahead::Lookahead(const Lookahead& other) = default;
 
-// Concatenate two sets of lookahead symbol sequences, ensuring that the
-// concatenated sequences do not exceed the lookahead size.
 std::unordered_set<Lookahead> LookaheadSetsConcat(
     const std::unordered_set<Lookahead>& first,
     const std::unordered_set<Lookahead>& second) {

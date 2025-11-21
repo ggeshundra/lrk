@@ -21,6 +21,15 @@ std::ostream& operator<<(std::ostream& out, const Lookahead& lookahead) {
   return out;
 }
 
+std::ostream& operator<<(std::ostream& out, const Production& prod) {
+  out << "[ " << prod.lhs << " -\\> ";
+  for (const Symbol& sym : prod.rhs) {
+    out << sym << " ";
+  }
+  out << "]";
+  return out;
+}
+
 std::ostream& operator<<(std::ostream& out, const Item& item) {
   out << "[ " << item.production->lhs << " -\\> ";
   for (std::size_t i = 0; i < item.production->rhs.size(); ++i) {

@@ -22,6 +22,11 @@ struct Grammar {
 
   void InitializeFirstSets() const;
 
+  // Evaluate the FIRST function for a string of symbols. Lookahead class is
+  // used as a convenient wrapper for symbols, so it may contain non-terminals
+  std::unordered_set<Lookahead> GetFirstSet(const Lookahead& lookahead) const;
+
+  // Evaluate the CLOSURE function
   std::unordered_set<Item> GetClosure(
       const std::unordered_set<Item>& kernel_items) const;
 

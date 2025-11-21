@@ -33,7 +33,6 @@ void Grammar::InitializeFirstSets() const {
   }
 }
 
-// Evaluate the CLOSURE function
 std::unordered_set<Item> Grammar::GetClosure(
     const std::unordered_set<Item>& kernel_items) const {
   std::unordered_set<Item> closure = kernel_items;
