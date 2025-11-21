@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.14)
+project(lrk LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 23)
+
+include_directories(${CMAKE_SOURCE_DIR}/include/core
+                    ${CMAKE_SOURCE_DIR}/include/format
+                    ${CMAKE_SOURCE_DIR}/include/generator
+                    ${CMAKE_SOURCE_DIR}/include/external)
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
+
+add_executable(lrgen
+  src/core/grammar.cpp
+  src/core/symbol.cpp
+  src/core/production.cpp
+  src/core/item.cpp
+  src/format/core_format.cpp
+  src/format/automata_format.cpp
+  src/generator/lr_automaton.cpp
+  src/generator/gen_main.cpp
+)

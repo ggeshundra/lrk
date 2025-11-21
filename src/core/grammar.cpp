@@ -71,8 +71,10 @@ std::unordered_set<Item> Grammar::GetClosure(
         productions_derived_from.at(nonterm);
     for (const Production* prod : derived_productions) {
       Item new_item{prod, 0, possible_lookaheads};
-      closure.insert(new_item);
-      to_process.push(new_item);
+      if (!closure.contains(new_item)) {
+        closure.insert(new_item);
+        to_process.push(new_item);
+      }
     }
   }
 

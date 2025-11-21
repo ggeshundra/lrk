@@ -128,8 +128,8 @@ int main(int argc, char* argv[]) {
       return 0;
     }
     if (!options_parsed.contains("in")) {
-      std::cerr
-          << "Please, enter file with grammar productions with --in flag\n";
+      std::cerr << "Please, enter file with grammar productions with --in flag "
+                   "or use -h to show the help page\n";
       return 1;
     }
 

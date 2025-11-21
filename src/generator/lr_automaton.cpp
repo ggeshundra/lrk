@@ -19,13 +19,14 @@ std::unordered_set<Item> LRAutomaton::Goto(
 
 void LRAutomaton::FillCanonicalItems() {
   Item start_item{&grammar.productions[0], 0, {{grammar.lookahead_size}}};
-  Item accept_item{&grammar.productions[0], 1, {{grammar.lookahead_size}}};
   State start_state{{start_item}, grammar.GetClosure({start_item})};
-  State accept_state{{accept_item}, grammar.GetClosure({accept_item})};
+  std::unordered_set<Item> accept_items =
+      Goto(start_state.closure_items, start_item.production->rhs[0]);
+  State accept_state{accept_items, grammar.GetClosure({accept_items})};
 
   std::unordered_map<std::unordered_set<Item>, std::size_t> kernel_item_sets;
   kernel_item_sets[{start_item}] = 0;
-  kernel_item_sets[{accept_item}] = 1;
+  kernel_item_sets[{accept_items}] = 1;
   states.push_back(start_state);
   states.push_back(accept_state);
 
