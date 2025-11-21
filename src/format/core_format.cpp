@@ -3,7 +3,13 @@
 namespace lr {
 
 std::ostream& operator<<(std::ostream& out, const Symbol& sym) {
-  out << sym.name;
+  for (u_char c : sym.name) {
+    if (std::isalnum(c)) {
+      out << c;
+    } else {
+      out << "\\" << c;
+    }
+  }
   return out;
 }
 

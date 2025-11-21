@@ -51,6 +51,9 @@ std::vector<lr::Production> ParseProductions(const std::string& in_path) {
   std::ifstream in_file(in_path);
   std::string line;
   while (std::getline(in_file, line)) {
+    if (line.empty()) {
+      continue;
+    }
     try {
       std::istringstream line_stream(line);
       lr::Symbol lhs;
