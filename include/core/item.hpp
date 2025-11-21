@@ -15,6 +15,13 @@ struct Item {
   bool operator==(const Item& other) const;
 };
 
+struct ItemNoLookahead {
+  const Production* production;
+  std::size_t dot_position;
+
+  bool operator==(const ItemNoLookahead& other) const;
+};
+
 }  // namespace lr
 
 namespace std {
@@ -28,6 +35,14 @@ struct hash<lr::Item> {
       hash ^= std::hash<lr::Lookahead>()(lookahead);
     }
     return hash;
+  }
+};
+
+template <>
+struct hash<lr::ItemNoLookahead> {
+  std::size_t operator()(const lr::ItemNoLookahead& item) const noexcept {
+    return std::hash<const lr::Production*>()(item.production) ^
+           std::hash<std::size_t>()(item.dot_position);
   }
 };
 

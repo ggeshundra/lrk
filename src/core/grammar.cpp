@@ -53,6 +53,13 @@ std::unordered_set<Lookahead> Grammar::GetFirstSet(
 std::unordered_set<Item> Grammar::GetClosure(
     const std::unordered_set<Item>& kernel_items) const {
   std::unordered_set<Item> closure = kernel_items;
+  std::unordered_map<ItemNoLookahead, std::unordered_set<Lookahead>>
+      unique_item_to_its_lookahead_set;
+  for (const Item& item : kernel_items) {
+    unique_item_to_its_lookahead_set[ItemNoLookahead{
+        item.production, item.dot_position}] = item.lookaheads;
+  }
+
   std::queue<Item> to_process;
   for (const Item& item : kernel_items) {
     to_process.push(item);
@@ -86,8 +93,28 @@ std::unordered_set<Item> Grammar::GetClosure(
         productions_derived_from.at(nonterm);
     for (const Production* prod : derived_productions) {
       Item new_item{prod, 0, possible_lookaheads};
-      if (!closure.contains(new_item)) {
+      ItemNoLookahead unique_item{prod, 0};
+      if (unique_item_to_its_lookahead_set.contains(unique_item)) {
+        Item same_item_in_closure{
+            prod, 0, unique_item_to_its_lookahead_set.at(unique_item)};
+        for (const Lookahead& existing_lookahead :
+             same_item_in_closure.lookaheads) {
+          new_item.lookaheads.erase(existing_lookahead);
+        }
+        if (new_item.lookaheads.empty()) {
+          continue;
+        }
+        closure.erase(same_item_in_closure);
+        same_item_in_closure.lookaheads.insert(possible_lookaheads.begin(),
+                                               possible_lookaheads.end());
+        unique_item_to_its_lookahead_set[unique_item] =
+            same_item_in_closure.lookaheads;
+        closure.insert(same_item_in_closure);
+        to_process.push(
+            new_item);  // Since we have to deal with only the new lookaheads
+      } else {
         closure.insert(new_item);
+        unique_item_to_its_lookahead_set[unique_item] = new_item.lookaheads;
         to_process.push(new_item);
       }
     }

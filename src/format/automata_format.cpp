@@ -3,7 +3,7 @@
 namespace lr {
 
 std::ostream& operator<<(std::ostream& out, const LRAutomaton& automaton) {
-  out << "digraph LR-Automaton {\n  node [shape=record]\n";
+  out << "digraph LRAutomaton {\n  node [shape=record]\n";
   for (std::size_t i = 0; i < automaton.states.size(); ++i) {
     const LRAutomaton::State& state = automaton.states[i];
     out << "  " << i << " [label=\"{I" << i << "\\n";

@@ -7,4 +7,8 @@ bool Item::operator==(const Item& other) const {
          lookaheads == other.lookaheads;
 }
 
+bool ItemNoLookahead::operator==(const ItemNoLookahead& other) const {
+  return production == other.production && dot_position == other.dot_position;
+}
+
 }  // namespace lr
