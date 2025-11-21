@@ -54,16 +54,13 @@ std::unordered_set<Item> Grammar::GetClosure(
     const std::unordered_set<Item>& kernel_items) const {
   std::unordered_set<Item> closure = kernel_items;
   std::unordered_map<ItemNoLookahead, std::unordered_set<Lookahead>>
-      unique_item_to_its_lookahead_set;
-  for (const Item& item : kernel_items) {
-    unique_item_to_its_lookahead_set[ItemNoLookahead{
-        item.production, item.dot_position}] = item.lookaheads;
-  }
-
+      lookaheads_by_item;
   std::queue<Item> to_process;
   for (const Item& item : kernel_items) {
+    lookaheads_by_item[{item.production, item.dot_position}] = item.lookaheads;
     to_process.push(item);
   }
+
   while (!to_process.empty()) {
     Item curr_item = to_process.front();
     to_process.pop();
@@ -94,9 +91,8 @@ std::unordered_set<Item> Grammar::GetClosure(
     for (const Production* prod : derived_productions) {
       Item new_item{prod, 0, possible_lookaheads};
       ItemNoLookahead unique_item{prod, 0};
-      if (unique_item_to_its_lookahead_set.contains(unique_item)) {
-        Item same_item_in_closure{
-            prod, 0, unique_item_to_its_lookahead_set.at(unique_item)};
+      if (lookaheads_by_item.contains(unique_item)) {
+        Item same_item_in_closure{prod, 0, lookaheads_by_item.at(unique_item)};
         for (const Lookahead& existing_lookahead :
              same_item_in_closure.lookaheads) {
           new_item.lookaheads.erase(existing_lookahead);
@@ -105,16 +101,15 @@ std::unordered_set<Item> Grammar::GetClosure(
           continue;
         }
         closure.erase(same_item_in_closure);
-        same_item_in_closure.lookaheads.insert(possible_lookaheads.begin(),
-                                               possible_lookaheads.end());
-        unique_item_to_its_lookahead_set[unique_item] =
-            same_item_in_closure.lookaheads;
+        same_item_in_closure.lookaheads.insert(new_item.lookaheads.begin(),
+                                               new_item.lookaheads.end());
+        lookaheads_by_item[unique_item] = same_item_in_closure.lookaheads;
         closure.insert(same_item_in_closure);
         to_process.push(
             new_item);  // Since we have to deal with only the new lookaheads
       } else {
         closure.insert(new_item);
-        unique_item_to_its_lookahead_set[unique_item] = new_item.lookaheads;
+        lookaheads_by_item[unique_item] = new_item.lookaheads;
         to_process.push(new_item);
       }
     }
