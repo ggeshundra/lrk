@@ -27,15 +27,15 @@ struct Lookahead {
 
   bool operator==(const Lookahead& other) const;
 
-  template <typename Insertable>
-  void InsertSymbols(const Insertable& insertable) {
-    if constexpr (std::is_same_v<std::decay_t<Insertable>, Symbol>) {
+  template <typename Iterable>
+  void InsertSymbols(const Iterable& iterable) {
+    if constexpr (std::is_same_v<std::decay_t<Iterable>, Symbol>) {
       if (Size() >= lookahead_size) {
         return;
       }
-      symbols.push_back(insertable);
+      symbols.push_back(iterable);
     } else {
-      for (const auto& sym : insertable) {
+      for (const auto& sym : iterable) {
         if (Size() >= lookahead_size) {
           return;
         }
@@ -46,11 +46,9 @@ struct Lookahead {
 
   Lookahead(std::size_t lookahead_size);
 
-  Lookahead(const Lookahead& other);
-
-  template <typename... Insertables>
-    requires((!std::is_same_v<std::decay_t<Insertables>, Lookahead>) && ...)
-  Lookahead(std::size_t lookahead_size, const Insertables&... other)
+  template <typename... Iterables>
+    requires((!std::is_same_v<std::decay_t<Iterables>, Lookahead>) && ...)
+  Lookahead(std::size_t lookahead_size, const Iterables&... other)
       : lookahead_size(lookahead_size) {
     (InsertSymbols(other), ...);
   }

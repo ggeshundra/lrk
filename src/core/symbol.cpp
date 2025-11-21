@@ -20,8 +20,6 @@ bool Lookahead::operator==(const Lookahead& other) const {
 Lookahead::Lookahead(std::size_t lookahead_size)
     : lookahead_size(lookahead_size) {}
 
-Lookahead::Lookahead(const Lookahead& other) = default;
-
 std::unordered_set<Lookahead> LookaheadSetsConcat(
     const std::unordered_set<Lookahead>& first,
     const std::unordered_set<Lookahead>& second) {

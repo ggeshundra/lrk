@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <queue>
+#include <ranges>
 #include <stdexcept>
 
 namespace lr {
@@ -33,6 +34,16 @@ void Grammar::InitializeFirstSets() const {
   }
 }
 
+std::unordered_set<Lookahead> Grammar::GetFirstSet(
+    const Lookahead& lookahead) const {
+  std::unordered_set<Lookahead> result_first_set = {{lookahead_size}};
+  for (const Symbol& sym : lookahead.symbols) {
+    result_first_set =
+        LookaheadSetsConcat(result_first_set, first_sets.at(sym));
+  }
+  return result_first_set;
+}
+
 std::unordered_set<Item> Grammar::GetClosure(
     const std::unordered_set<Item>& kernel_items) const {
   std::unordered_set<Item> closure = kernel_items;
@@ -51,20 +62,19 @@ std::unordered_set<Item> Grammar::GetClosure(
       continue;
     }
 
-    std::unordered_set<Lookahead> possible_lookaheads = {{lookahead_size}};
-    if (lookahead_size != 0) {
-      for (std::size_t i = curr_item.dot_position + 1;
-           i < curr_item.production->rhs.size(); ++i) {
-        Symbol sym = curr_item.production->rhs[i];
-        possible_lookaheads =
-            LookaheadSetsConcat(possible_lookaheads, first_sets.at(sym));
-      }
-      if (possible_lookaheads.empty()) {
-        possible_lookaheads.insert({lookahead_size});
-      }
-      possible_lookaheads =
-          LookaheadSetsConcat(possible_lookaheads, curr_item.lookaheads);
+    Lookahead production_lookahead(
+        lookahead_size,
+        std::ranges::subrange(
+            curr_item.production->rhs.begin() + curr_item.dot_position + 1,
+            curr_item.production->rhs.end()));
+    std::unordered_set<Lookahead> possible_lookaheads =
+        GetFirstSet(production_lookahead);
+    if (possible_lookaheads.empty()) {
+      throw std::invalid_argument("The grammar is not LR-" +
+                                  std::to_string(lookahead_size));
     }
+    possible_lookaheads =
+        LookaheadSetsConcat(possible_lookaheads, curr_item.lookaheads);
 
     std::vector<const Production*> derived_productions =
         productions_derived_from.at(nonterm);
