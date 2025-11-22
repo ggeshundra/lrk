@@ -1,0 +1,35 @@
+#include "parse_tree.hpp"
+
+namespace lr {
+
+ParseTree::Node::~Node() {
+  if (parent != nullptr) {
+    delete parent;
+  }
+}
+
+void ParseTree::ApplyProduction(const Production& prod) {
+  Node* lhs_node = new Node{prod.lhs};
+  for (std::size_t i = top_level_nodes.size() - prod.rhs.size();
+       i < top_level_nodes.size(); ++i) {
+    top_level_nodes[i]->parent = lhs_node;
+    lhs_node->children.push_back(top_level_nodes[i]);
+  }
+  for (std::size_t i = 0; i < prod.rhs.size(); ++i) {
+    top_level_nodes.pop_back();
+  }
+  top_level_nodes.push_back(lhs_node);
+}
+
+void ParseTree::PushTerminal(const Symbol& term) {
+  Node* term_node = new Node{term};
+  top_level_nodes.push_back(term_node);
+}
+
+ParseTree::~ParseTree() {
+  for (Node* node : top_level_nodes) {
+    delete node;
+  }
+}
+
+}  // namespace lr

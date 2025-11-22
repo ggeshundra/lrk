@@ -1,0 +1,82 @@
+#include "lr_parser.hpp"
+
+#include <sstream>
+#include <stack>
+
+#include "core_format.hpp"
+
+namespace lr {
+
+ParseTree LRParser::Parse(const std::vector<Symbol>& symbols) const {
+  std::stack<StackObject> stack;
+  stack.push({0, Symbol{""}});
+  std::size_t actual_read_size = std::max(1ul, table.lookahead_size);
+  std::size_t left_border = 0;
+  std::size_t right_border = 0;
+  Lookahead lookahead{actual_read_size};
+  ParseTree parse_tree;
+  for (; right_border < symbols.size() && right_border < actual_read_size;
+       ++right_border) {
+    lookahead.symbols.push_back(symbols[right_border]);
+  }
+
+  bool should_read = false;
+  while (true) {
+    if (should_read) {
+      if (right_border < symbols.size()) {
+        lookahead.symbols.push_back(symbols[right_border]);
+      }
+      if (lookahead.symbols.empty()) {
+        throw std::invalid_argument{
+            "Parse error - missing tokens at the end of the line"};
+      }
+      lookahead.symbols.pop_front();
+      ++left_border;
+      ++right_border;
+    }
+
+    std::size_t action_column = table.GetActionColumn(lookahead);
+    std::size_t curr_state = stack.top().state;
+    const Symbol& reading_symbol = lookahead.symbols.front();
+    const LRTable::ActionCell& action_cell =
+        table.action_table[curr_state][action_column];
+    switch (action_cell.action_type) {
+      case LRTable::ActionType::Accept: {
+        return parse_tree;
+      }
+      case LRTable::ActionType::Error: {
+        std::ostringstream osstream;
+        osstream << lookahead;
+        std::string exception_string{
+            "Parse error at " + std::to_string(left_border) +
+            " - can't parse \'" + osstream.str() + "\'"};
+        throw std::invalid_argument(exception_string);
+      }
+      case LRTable::ActionType::Reduce: {
+        std::size_t prod_idx = action_cell.action_number;
+        const Production& prod = table.productions[prod_idx];
+        for (std::size_t i = 0; i < prod.rhs.size(); ++i) {
+          stack.pop();
+        }
+        curr_state = stack.top().state;
+        std::size_t goto_column = table.nonterminal_encoding.at(prod.lhs);
+        const LRTable::GotoCell& goto_cell =
+            table.goto_table[curr_state][goto_column];
+        stack.push({goto_cell.goto_state, prod.lhs});
+        parse_tree.ApplyProduction(prod);
+        should_read = false;
+      } break;
+      case LRTable::ActionType::Shift: {
+        std::size_t shift_state = action_cell.action_number;
+        stack.push({shift_state, reading_symbol});
+        parse_tree.PushTerminal(reading_symbol);
+        should_read = true;
+      }
+    }
+  }
+  return parse_tree;  // doesn't reach here
+}
+
+LRParser::LRParser(const LRTable& table) : table(table) {}
+
+}  // namespace lr

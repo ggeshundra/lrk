@@ -31,7 +31,11 @@ add_executable(lr
   src/core/item.cpp
   src/core/lr_table.cpp
   src/parser/lr_table_md.cpp
+  src/parser/tokenizer.cpp
+  src/parser/parse_tree.cpp
+  src/parser/lr_parser.cpp
   src/format/core_format.cpp
-  src/format/table_format.cpp
+  src/format/parse_tree_format.cpp
   src/parser/parser_main.cpp
 )
+
