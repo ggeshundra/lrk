@@ -3,10 +3,7 @@
 namespace lr {
 
 std::ostream& operator<<(std::ostream& out, const Symbol& sym) {
-  if (sym.RequiresEscaping()) {
-    out << "\\";
-  }
-  out << sym.name;
+  out << sym.GetNameWithEscaping();
   return out;
 }
 

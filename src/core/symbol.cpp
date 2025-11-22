@@ -11,10 +11,28 @@ bool Symbol::IsEpsilon() const {
   return epsilon.contains(name);
 }
 
-bool Symbol::RequiresEscaping() const {
-  static const std::unordered_set<std::string> escaping{
-      "\\", "\"", "|", "{", "}", "[", "]", "<", ">"};
-  return escaping.contains(name);
+std::string Symbol::GetNameWithEscaping() const {
+  std::string result;
+  for (u_char c : name) {  // Safe, since ASCII bytes are < 128,
+                           // multibyte chars are > 127
+    if (escaping.contains(c)) {
+      result += '\\';
+    }
+    result += c;
+  }
+  return result;
+}
+
+std::string Symbol::GetNameWithoutEscaping() const {
+  std::string result;
+  for (u_char c : name) {  // Safe, since ASCII bytes are < 128,
+                           // multibyte chars are > 127
+    if (escaping.contains(c) && !result.empty() && result.back() == '\\') {
+      result.pop_back();
+    }
+    result += c;
+  }
+  return result;
 }
 
 Symbol::Symbol(const std::string& name, bool is_terminal)

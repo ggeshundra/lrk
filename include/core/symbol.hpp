@@ -11,19 +11,26 @@ struct Symbol {
   std::string name;
   bool is_terminal = true;
 
+  inline static const std::unordered_set<u_char> escaping{
+      '\\', '\"', '|', '{', '}', '[', ']', '<', '>'};
+
   bool operator==(const Symbol& other) const;
 
   bool IsEpsilon() const;
 
-  bool RequiresEscaping() const;
+  // Get an escaped name of the Symbol for safe output in md and dot formats
+  std::string GetNameWithEscaping() const;
+
+  // Get a deescaped name of the Symbol for safe input from md format
+  std::string GetNameWithoutEscaping() const;
 
   Symbol(const std::string& name = "", bool is_terminal = true);
 };
 
-// A wrapper class for a string of symbols. Is a proper lookahead_size lookahead
-// sequence, if all the inserted symbols are terminals. If nonterminals are
-// inserted, then the struct may only be used in passing to GetFirstSet()
-// function in Grammar class
+// A wrapper class for a string of symbols. Is a proper lookahead_size
+// lookahead sequence, if all the inserted symbols are terminals. If
+// nonterminals are inserted, then the struct may only be used in passing to
+// GetFirstSet() function in Grammar class
 struct Lookahead {
   std::deque<Symbol> symbols;
   const std::size_t lookahead_size;

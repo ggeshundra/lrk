@@ -7,12 +7,6 @@ namespace lr {
 LRTable::LRTable(std::istream& in, std::size_t lookahead_size)
     : lookahead_size(lookahead_size) {
   enum class ParseStage { Term, Nonterm, Prod, Action, Goto };
-  auto deescape = [](std::string name) {
-    if (name[0] == '\\') {
-      name.erase(name.begin());
-    }
-    return name;
-  };
 
   try {
     ParseStage curr_stage;
@@ -57,8 +51,8 @@ LRTable::LRTable(std::istream& in, std::size_t lookahead_size)
       switch (curr_stage) {
         case ParseStage::Term: {
           while (line_stream >> part) {
-            part = deescape(part);
-            Symbol term = Symbol{part, true};
+            Symbol term{part, true};
+            term.name = term.GetNameWithoutEscaping();
             std::size_t term_code = terminal_encoding.size() + 1;
             terminal_encoding[term] = term_code;
             terminal_decoding[term_code] = term;
@@ -66,8 +60,8 @@ LRTable::LRTable(std::istream& in, std::size_t lookahead_size)
         } break;
         case ParseStage::Nonterm: {
           while (line_stream >> part) {
-            part = deescape(part);
-            Symbol nonterm = Symbol{part, false};
+            Symbol nonterm{part, false};
+            nonterm.name = nonterm.GetNameWithoutEscaping();
             std::size_t nonterm_code = nonterminal_encoding.size();
             nonterminal_encoding[nonterm] = nonterm_code;
             nonterminal_decoding[nonterm_code] = nonterm;
@@ -77,13 +71,14 @@ LRTable::LRTable(std::istream& in, std::size_t lookahead_size)
           Production to_add{{}, {}, productions.size()};
           line_stream >> part;
           while (line_stream >> part) {
-            part = deescape(part);
+            Symbol prod_sym{part, true};
+            prod_sym.name = prod_sym.GetNameWithoutEscaping();
+            prod_sym.is_terminal = terminal_encoding.contains(prod_sym);
             if (to_add.lhs.name.empty()) {
-              to_add.lhs = Symbol{part, false};
+              to_add.lhs = prod_sym;
               line_stream >> part;
             } else {
-              bool is_term = terminal_encoding.contains(Symbol{part, true});
-              to_add.rhs.push_back(Symbol{part, is_term});
+              to_add.rhs.push_back(prod_sym);
             }
           }
           to_add.rhs.pop_back();
