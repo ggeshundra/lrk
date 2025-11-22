@@ -13,26 +13,31 @@ Tokenizer::TrieNode::~TrieNode() {
 std::vector<Symbol> Tokenizer::Tokenize(const std::string& input) const {
   TrieNode* curr_node = trie_root;
   std::vector<Symbol> result;
+  std::invalid_argument exception{
+      "Invalid string \'" + input +
+      "\' - cannot be greedy tokenized into given terminals"};
   auto safe_pushback = [&]() {
     if (curr_node == trie_root) {
       return;
     }
     if (curr_node->end_of_symbol == nullptr) {
-      throw std::invalid_argument{
-          "Invalid string \'" + input +
-          "\' - cannot be greedy tokenized into given terminals"};
+      throw exception;
     }
     result.push_back(*curr_node->end_of_symbol);
     curr_node = trie_root;
   };
   for (u_char c : input) {
-    if (c == ' ' || !curr_node->children.contains(c)) {
+    if (c == ' ') {
       safe_pushback();
-    }
-    if (c != ' ' && curr_node->children.contains(c)) {
-      curr_node = curr_node->children[c];
       continue;
     }
+    if (!curr_node->children.contains(c)) {
+      safe_pushback();
+      if (!curr_node->children.contains(c)) {
+        throw exception;
+      }
+    }
+    curr_node = curr_node->children[c];
   }
   safe_pushback();
   return result;
