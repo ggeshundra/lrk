@@ -30,6 +30,11 @@ std::ostream& operator<<(std::ostream& out, const ParseTree& parse_tree) {
       out << "]\n";
       out << "  " << curr.idx << " -> " << nodes - 1 << "\n";
     }
+    if (!curr.node->sym.is_terminal && curr.node->children.empty()) {
+      out << "  " << nodes++ << " [label=\"ε\", fillcolor=lightcoral]\n";
+      out << "  " << curr.idx << " -> " << nodes - 1 << "\n";
+      terminal_nodes_idx.insert(nodes - 1);
+    }
   }
   out << "  { rank = same; ";
   for (std::size_t idx : terminal_nodes_idx) {
