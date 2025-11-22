@@ -39,18 +39,18 @@ void LRTable::FillTables(const LRAutomaton& automaton) {
       const Symbol& sym = item.production->rhs[item.dot_position];
       // SHIFT
       if (sym.is_terminal) {
+        std::unordered_set<Lookahead> shift_first_set;
         if (lookahead_size == 0) {
+          shift_first_set.insert({1ul, sym});
+        } else {
+          shift_first_set =
+              grammar.first
+                  .first_set_by_suffix[{item.production, item.dot_position}];
+          shift_first_set =
+              LookaheadSetsConcat(shift_first_set, item.lookaheads);
         }
-        Lookahead first_set_sequence{
-            std::max(1ul, lookahead_size),
-            std::ranges::subrange(
-                item.production->rhs.begin() + item.dot_position,
-                item.production->rhs.end())};
-        std::unordered_set<Lookahead> first_set =
-            grammar.GetFirstSet(first_set_sequence);
-        first_set = LookaheadSetsConcat(first_set, item.lookaheads);
 
-        for (const Lookahead& shift_read : first_set) {
+        for (const Lookahead& shift_read : shift_first_set) {
           std::size_t column = GetActionColumn(shift_read);
           UpdateCell(action_table[i][column],
                      ActionCell{ActionType::Shift, state.transitions.at(sym)});

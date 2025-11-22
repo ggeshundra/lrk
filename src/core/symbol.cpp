@@ -6,7 +6,16 @@ bool Symbol::operator==(const Symbol& other) const {
   return name == other.name && is_terminal == other.is_terminal;
 }
 
-bool Symbol::IsEpsilon() const { return name == "ε" || name == "ϵ"; }
+bool Symbol::IsEpsilon() const {
+  static const std::unordered_set<std::string> epsilon{"ε", "ϵ"};
+  return epsilon.contains(name);
+}
+
+bool Symbol::RequiresEscaping() const {
+  static const std::unordered_set<std::string> escaping{
+      "\\", "\"", "|", "{", "}", "[", "]", "<", ">"};
+  return escaping.contains(name);
+}
 
 Symbol::Symbol(const std::string& name, bool is_terminal)
     : name(name), is_terminal(is_terminal) {}

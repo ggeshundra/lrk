@@ -13,6 +13,7 @@ add_executable(lrgen
   src/core/symbol.cpp
   src/core/production.cpp
   src/core/item.cpp
+  src/generator/first_set_container.cpp
   src/generator/grammar.cpp
   src/generator/lr_automaton.cpp
   src/core/lr_table.cpp

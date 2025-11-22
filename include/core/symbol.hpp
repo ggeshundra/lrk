@@ -15,6 +15,8 @@ struct Symbol {
 
   bool IsEpsilon() const;
 
+  bool RequiresEscaping() const;
+
   Symbol(const std::string& name = "", bool is_terminal = true);
 };
 

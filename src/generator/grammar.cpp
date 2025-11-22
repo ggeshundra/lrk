@@ -27,13 +27,9 @@ std::unordered_set<Item> Grammar::GetClosure(
       continue;
     }
 
-    Lookahead production_part_lookahead(
-        lookahead_size,
-        std::ranges::subrange(
-            curr_item.production->rhs.begin() + curr_item.dot_position + 1,
-            curr_item.production->rhs.end()));
     std::unordered_set<Lookahead> possible_lookaheads =
-        GetFirstSet(production_part_lookahead);
+        first.first_set_by_suffix.at(
+            {curr_item.production, curr_item.dot_position + 1});
     possible_lookaheads =
         LookaheadSetsConcat(possible_lookaheads, curr_item.lookaheads);
 
@@ -98,7 +94,9 @@ void Grammar::AugmentStartSymbol() {
 
 Grammar::Grammar(const std::vector<Production>& prods,
                  std::size_t lookahead_size)
-    : start_symbol("placeholder"), lookahead_size(lookahead_size) {
+    : start_symbol("placeholder"),
+      lookahead_size(lookahead_size),
+      first(lookahead_size) {
   if (prods.empty()) {
     throw std::invalid_argument("Production list cannot be empty");
   }
@@ -136,7 +134,7 @@ Grammar::Grammar(const std::vector<Production>& prods,
     productions_derived_from[prod.lhs].push_back(&prod);
   }
 
-  InitializeFirstSets();
+  first.Initialize(terminals, nonterminals, productions);
 };
 
 }  // namespace lr
