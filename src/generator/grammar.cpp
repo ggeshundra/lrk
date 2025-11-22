@@ -1,54 +1,9 @@
 #include "grammar.hpp"
 
-#include <iostream>
 #include <queue>
-#include <ranges>
 #include <stdexcept>
 
 namespace lr {
-
-void Grammar::InitializeFirstSets() const {
-  if (lookahead_size == 0) {
-    for (const Symbol& term : terminals) {
-      first_sets[term].insert({1ul, term});
-    }
-    for (const Symbol& nonterm : nonterminals) {
-      first_sets[nonterm] = {{1ul}};
-    }
-    return;
-  }
-  for (const Symbol& term : terminals) {
-    first_sets[term].insert({lookahead_size, term});
-  }
-  for (const Symbol& nonterm : nonterminals) {
-    first_sets[nonterm] = {};
-  }
-
-  std::unordered_map<Symbol, std::unordered_set<Lookahead>> last_iteration;
-  while (last_iteration != first_sets) {
-    last_iteration = first_sets;
-
-    for (const Production& prod : productions) {
-      std::unordered_set<Lookahead> found_lookaheads = {{lookahead_size}};
-      for (const Symbol& sym : prod.rhs) {
-        found_lookaheads =
-            LookaheadSetsConcat(found_lookaheads, first_sets[sym]);
-      }
-      first_sets[prod.lhs].insert(found_lookaheads.begin(),
-                                  found_lookaheads.end());
-    }
-  }
-}
-
-std::unordered_set<Lookahead> Grammar::GetFirstSet(
-    const Lookahead& lookahead) const {
-  std::unordered_set<Lookahead> result_first_set = {{lookahead.lookahead_size}};
-  for (const Symbol& sym : lookahead.symbols) {
-    result_first_set =
-        LookaheadSetsConcat(result_first_set, first_sets.at(sym));
-  }
-  return result_first_set;
-}
 
 std::unordered_set<Item> Grammar::GetClosure(
     const std::unordered_set<Item>& kernel_items) const {
@@ -72,31 +27,25 @@ std::unordered_set<Item> Grammar::GetClosure(
       continue;
     }
 
-    Lookahead production_lookahead(
+    Lookahead production_part_lookahead(
         lookahead_size,
         std::ranges::subrange(
             curr_item.production->rhs.begin() + curr_item.dot_position + 1,
             curr_item.production->rhs.end()));
     std::unordered_set<Lookahead> possible_lookaheads =
-        GetFirstSet(production_lookahead);
-    if (possible_lookaheads.empty()) {
-      throw std::invalid_argument("The grammar is not LR-" +
-                                  std::to_string(lookahead_size));
-    }
+        GetFirstSet(production_part_lookahead);
     possible_lookaheads =
         LookaheadSetsConcat(possible_lookaheads, curr_item.lookaheads);
 
-    std::vector<const Production*> derived_productions =
-        productions_derived_from.at(nonterm);
-    for (const Production* prod : derived_productions) {
+    for (const Production* prod : productions_derived_from.at(nonterm)) {
       Item new_item{prod, 0, possible_lookaheads};
       ItemNoLookahead unique_item{prod, 0};
       if (lookaheads_by_item.contains(unique_item)) {
-        Item same_item_in_closure{prod, 0, lookaheads_by_item.at(unique_item)};
+        Item same_item_in_closure{prod, 0, lookaheads_by_item[unique_item]};
         for (const Lookahead& existing_lookahead :
              same_item_in_closure.lookaheads) {
           new_item.lookaheads.erase(existing_lookahead);
-        }
+        }  // Finding actually new lookaheads
         if (new_item.lookaheads.empty()) {
           continue;
         }
@@ -105,8 +54,7 @@ std::unordered_set<Item> Grammar::GetClosure(
                                                new_item.lookaheads.end());
         lookaheads_by_item[unique_item] = same_item_in_closure.lookaheads;
         closure.insert(same_item_in_closure);
-        to_process.push(
-            new_item);  // Since we have to deal with only the new lookaheads
+        to_process.push(new_item);
       } else {
         closure.insert(new_item);
         lookaheads_by_item[unique_item] = new_item.lookaheads;
@@ -120,7 +68,7 @@ std::unordered_set<Item> Grammar::GetClosure(
 
 void Grammar::AugmentStartSymbol() {
   std::unordered_set<std::size_t> apostrophes_taken;
-  auto detect_conflicting_symbol = [](const Symbol& sym) {
+  auto detect_conflicting_start_symbol = [](const Symbol& sym) {
     if (sym.name[0] != 'S') {
       return false;
     }
@@ -132,7 +80,7 @@ void Grammar::AugmentStartSymbol() {
     return true;
   };
   for (const Symbol& sym : symbols) {
-    if (detect_conflicting_symbol(sym)) {
+    if (detect_conflicting_start_symbol(sym)) {
       apostrophes_taken.insert(sym.name.size() - 1);
     }
   }

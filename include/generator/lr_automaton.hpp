@@ -4,7 +4,7 @@
 
 namespace lr {
 
-// DFA for LR parsing
+// DFA for the construction of LRTable
 struct LRAutomaton {
   struct State {
     std::unordered_set<Item> kernel_items;
@@ -16,9 +16,10 @@ struct LRAutomaton {
   std::vector<State> states;
   // Start state is always state 0, accepting state is always state 1
 
-  // Returns kernel items of the GOTO state
-  std::unordered_set<Item> Goto(const std::unordered_set<Item>& items,
-                                const Symbol& sym) const;
+  // Evaluates kernel items of all the GOTO functions for all symbols
+  void FillGotoSets(const std::unordered_set<Item>& items,
+                    std::unordered_map<Symbol, std::unordered_set<Item>>&
+                        goto_set_by_symbol) const;
 
   void FillCanonicalItems();
 

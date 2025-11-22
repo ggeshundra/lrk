@@ -1,8 +1,14 @@
 #pragma once
 
-#include "lr_automaton.hpp"
+#include <unordered_map>
+
+#include "item.hpp"
 
 namespace lr {
+
+struct Grammar;
+
+struct LRAutomaton;
 
 struct LRTable {
   enum class ActionType { Shift, Reduce, Accept, Error };

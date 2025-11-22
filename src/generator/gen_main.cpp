@@ -84,18 +84,21 @@ int Generate(std::size_t lookahead, const std::string& in_path,
              const std::string& out_automaton, const std::string& out_table) {
   try {
     std::vector<lr::Production> productions = ParseProductions(in_path);
+    std::cout << "Productions parsed successfully\n";
     lr::Grammar grammar{productions, lookahead};
+    std::cout << "Grammar analyzed\n";
     lr::LRAutomaton automaton{grammar};
+    std::cout << "Automaton constructed\n";
     lr::LRTable table{automaton};
+    std::cout << "Table constructed\n";
 
     std::ofstream out_automaton_file{out_automaton};
     out_automaton_file << automaton << "\n";
+    std::cout << "LR(" << lookahead << ")-automaton is saved to \'"
+              << out_automaton << "\'\n";
 
     std::ofstream out_table_file{out_table};
     out_table_file << table << "\n";
-
-    std::cout << "LR(" << lookahead << ")-automaton is saved to \'"
-              << out_automaton << "\'\n";
     std::cout << "LR(" << lookahead << ")-table is saved to \'" << out_table
               << "\'\n";
   } catch (std::exception& e) {

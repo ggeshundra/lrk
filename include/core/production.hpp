@@ -1,7 +1,5 @@
 #pragma once
 
-#include <vector>
-
 #include "symbol.hpp"
 
 namespace lr {
@@ -23,14 +21,13 @@ namespace std {
 
 template <>
 struct hash<lr::Production> {
-  std::size_t operator()(const lr::Production& prod) const noexcept {
-    std::size_t hash = std::hash<std::string>()(prod.lhs.name) ^
-                       std::hash<std::size_t>()(prod.index);
+  size_t operator()(const lr::Production& prod) const noexcept {
+    size_t h = hash<string>()(prod.lhs.name) ^ hash<size_t>()(prod.index);
     for (const lr::Symbol& sym : prod.rhs) {
-      hash <<= 1;
-      hash ^= std::hash<lr::Symbol>()(sym);
+      h <<= 1;
+      h ^= hash<lr::Symbol>()(sym);
     }
-    return hash;
+    return h;
   }
 };
 

@@ -1,9 +1,6 @@
 #pragma once
 
-#include <unordered_set>
-
 #include "production.hpp"
-#include "symbol.hpp"
 
 namespace lr {
 
@@ -28,33 +25,29 @@ namespace std {
 
 template <>
 struct hash<lr::Item> {
-  std::size_t operator()(const lr::Item& item) const noexcept {
-    std::size_t hash = std::hash<const lr::Production*>()(item.production) ^
-                       std::hash<std::size_t>()(item.dot_position);
-    for (const lr::Lookahead& lookahead : item.lookaheads) {
-      hash ^= std::hash<lr::Lookahead>()(lookahead);
-    }
-    return hash;
+  size_t operator()(const lr::Item& item) const noexcept {
+    return hash<const lr::Production*>()(item.production) ^
+           hash<size_t>()(item.dot_position) ^
+           hash<unordered_set<lr::Lookahead>>()(item.lookaheads);
   }
 };
 
 template <>
 struct hash<lr::ItemNoLookahead> {
-  std::size_t operator()(const lr::ItemNoLookahead& item) const noexcept {
-    return std::hash<const lr::Production*>()(item.production) ^
-           std::hash<std::size_t>()(item.dot_position);
+  size_t operator()(const lr::ItemNoLookahead& item) const noexcept {
+    return hash<const lr::Production*>()(item.production) ^
+           hash<size_t>()(item.dot_position);
   }
 };
 
 template <>
-struct hash<std::unordered_set<lr::Item>> {
-  std::size_t operator()(
-      const std::unordered_set<lr::Item>& items) const noexcept {
-    std::size_t hash = 0;
+struct hash<unordered_set<lr::Item>> {
+  size_t operator()(const unordered_set<lr::Item>& items) const noexcept {
+    size_t h = 0;
     for (const lr::Item& item : items) {
-      hash ^= std::hash<lr::Item>()(item);
+      h ^= hash<lr::Item>()(item);
     }
-    return hash;
+    return h;
   }
 };
 

@@ -12,13 +12,13 @@ Production::Production(const Symbol& lhs, const std::vector<Symbol>& rhs,
                        std::size_t index)
     : lhs(lhs), rhs(rhs), index(index) {
   if (lhs.IsEpsilon()) {
-    throw std::invalid_argument("LHS of a production cannot be epsilon");
+    throw std::invalid_argument("LHS of a production cannot be ε");
   }
   for (const Symbol& sym : rhs) {
     if (sym.IsEpsilon()) {
       if (rhs.size() != 1) {
         throw std::invalid_argument(
-            "Epsilon can only appear alone on the RHS of a production");
+            "ε can only appear alone on the RHS of a production");
       }
       this->rhs.clear();
     }
