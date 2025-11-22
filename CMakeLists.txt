@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD 23)
 include_directories(${CMAKE_SOURCE_DIR}/include/core
                     ${CMAKE_SOURCE_DIR}/include/format
                     ${CMAKE_SOURCE_DIR}/include/generator
+                    ${CMAKE_SOURCE_DIR}/include/parser
                     ${CMAKE_SOURCE_DIR}/include/external)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
@@ -22,4 +23,15 @@ add_executable(lrgen
   src/format/automata_format.cpp
   src/format/table_format.cpp
   src/generator/gen_main.cpp
+)
+
+add_executable(lr
+  src/core/symbol.cpp
+  src/core/production.cpp
+  src/core/item.cpp
+  src/core/lr_table.cpp
+  src/parser/lr_table_md.cpp
+  src/format/core_format.cpp
+  src/format/table_format.cpp
+  src/parser/parser_main.cpp
 )

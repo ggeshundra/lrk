@@ -66,7 +66,8 @@ void LRTable::FillTables(const LRAutomaton& automaton) {
 }
 
 LRTable::LRTable(const LRAutomaton& automaton)
-    : lookahead_size(automaton.grammar.lookahead_size) {
+    : lookahead_size(automaton.grammar.lookahead_size),
+      productions(automaton.grammar.productions) {
   const Grammar& grammar = automaton.grammar;
   for (const Symbol& term : grammar.terminals) {
     std::size_t terminal_code = terminal_encoding.size() + 1;
@@ -78,18 +79,9 @@ LRTable::LRTable(const LRAutomaton& automaton)
     nonterminal_encoding[nonterm] = nonterminal_code;
     nonterminal_decoding[nonterminal_code] = nonterm;
   }
-  std::size_t action_column_amount = [this]() {
-    std::size_t columns = 1;
-    std::size_t power = terminal_encoding.size();
-    for (std::size_t i = 0; i < std::max(1ul, lookahead_size); ++i) {
-      columns += power;
-      power *= terminal_encoding.size();
-    }
-    return columns;
-  }();
 
   action_table.resize(automaton.states.size(),
-                      std::vector<ActionCell>(action_column_amount));
+                      std::vector<ActionCell>(FindActionColumnsAmount()));
   goto_table.resize(automaton.states.size(),
                     std::vector<GotoCell>(grammar.nonterminals.size()));
 

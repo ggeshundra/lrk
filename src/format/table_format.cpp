@@ -1,10 +1,28 @@
 #include "table_format.hpp"
 
+#include <map>
+
 #include "core_format.hpp"
 
 namespace lr {
 
 std::ostream& operator<<(std::ostream& out, const LRTable& table) {
+  std::map<std::size_t, Symbol> sorted_terminals(
+      table.terminal_decoding.begin(), table.terminal_decoding.end());
+  std::map<std::size_t, Symbol> sorted_nonterminals(
+      table.nonterminal_decoding.begin(), table.nonterminal_decoding.end());
+  out << "# TERMINALS\n";
+  for (const auto& [_, term] : sorted_terminals) {
+    out << term << " ";
+  }
+  out << "\n\n# NONTERMINALS\n";
+  for (const auto& [_, nonterm] : sorted_nonterminals) {
+    out << nonterm << " ";
+  }
+  out << "\n\n# PRODUCTIONS\n";
+  for (const Production& prod : table.productions) {
+    out << prod << "\n\n";
+  }
   out << "# ACTION\n| state | ";
   for (std::size_t column = 0; column < table.action_table[0].size();
        ++column) {
@@ -40,7 +58,7 @@ std::ostream& operator<<(std::ostream& out, const LRTable& table) {
     out << "\n";
   }
 
-  out << "\n\n# GOTO\n| state | ";
+  out << "\n# GOTO\n| state | ";
   for (std::size_t column = 0; column < table.goto_table[0].size(); ++column) {
     Symbol column_name = table.nonterminal_decoding.at(column);
     out << column_name << " | ";
