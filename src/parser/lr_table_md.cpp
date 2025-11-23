@@ -25,25 +25,25 @@ LRTable::LRTable(std::istream& in)
       if (line.empty()) {
         continue;
       }
-      if (line == "# TERMINALS") {
+      if (line == "## TERMINALS") {
         curr_stage = ParseStage::Term;
         continue;
       }
-      if (line == "# NONTERMINALS") {
+      if (line == "## NONTERMINALS") {
         curr_stage = ParseStage::Nonterm;
         continue;
       }
-      if (line == "# PRODUCTIONS") {
+      if (line == "## PRODUCTIONS") {
         curr_stage = ParseStage::Prod;
         continue;
       }
-      if (line == "# ACTION") {
+      if (line == "## ACTION") {
         curr_stage = ParseStage::Action;
         action_columns = FindActionColumnsAmount();
         std::getline(in, line), std::getline(in, line);
         continue;
       }
-      if (line == "# GOTO") {
+      if (line == "## GOTO") {
         curr_stage = ParseStage::Goto;
         goto_columns = nonterminal_encoding.size();
         std::getline(in, line), std::getline(in, line);

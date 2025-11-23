@@ -56,29 +56,25 @@ std::vector<lr::Production> ParseProductions(const std::string& in_path) {
     if (line.empty()) {
       continue;
     }
-    try {
-      std::istringstream line_stream(line);
-      lr::Symbol lhs{"placeholder"};
-      std::string arrow;
-      // Left to right evaluation
-      if (!(line_stream >> lhs.name) || !(line_stream >> arrow) ||
-          arrow != "->") {
-        ThrowProductionPresentationException(line);
-      }
-
-      std::vector<lr::Symbol> rhs;
-      lr::Symbol rhs_part{"placeholder"};
-      while (line_stream >> rhs_part.name) {
-        if (rhs_part.name == "|") {
-          PushProduction(productions, lhs, rhs, line);
-          continue;
-        }
-        rhs.push_back(rhs_part);
-      }
-      PushProduction(productions, lhs, rhs, line);
-    } catch (...) {
+    std::istringstream line_stream(line);
+    lr::Symbol lhs{"placeholder"};
+    std::string arrow;
+    // Left to right evaluation
+    if (!(line_stream >> lhs.name) || !(line_stream >> arrow) ||
+        arrow != "->") {
       ThrowProductionPresentationException(line);
     }
+
+    std::vector<lr::Symbol> rhs;
+    lr::Symbol rhs_part{"placeholder"};
+    while (line_stream >> rhs_part.name) {
+      if (rhs_part.name == "|") {
+        PushProduction(productions, lhs, rhs, line);
+        continue;
+      }
+      rhs.push_back(rhs_part);
+    }
+    PushProduction(productions, lhs, rhs, line);
   }
   return productions;
 }
@@ -106,8 +102,8 @@ int Generate(std::size_t lookahead_size, const std::string& in_path,
   return 0;
 }
 
-// The main function of the LRGen executable, which generates the LR-k Automaton
-// and the LR-k Table. Takes in the following arguments:
+// The main function of the LRGen executable, which generates the LR-k
+// Automaton and the LR-k Table. Takes in the following arguments:
 //  -l --lookahead
 //    Lookahead size, default is 1
 //  --in

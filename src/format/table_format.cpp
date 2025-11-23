@@ -7,24 +7,26 @@
 namespace lr {
 
 std::ostream& operator<<(std::ostream& out, const LRTable& table) {
+  // For consistent coding of symbols
   std::map<std::size_t, Symbol> sorted_terminals(
       table.terminal_decoding.begin(), table.terminal_decoding.end());
   std::map<std::size_t, Symbol> sorted_nonterminals(
       table.nonterminal_decoding.begin(), table.nonterminal_decoding.end());
+
   out << "# k = " << table.lookahead_size << "\n";
-  out << "# TERMINALS\n";
+  out << "## TERMINALS\n";
   for (const auto& [_, term] : sorted_terminals) {
     out << term << " ";
   }
-  out << "\n\n# NONTERMINALS\n";
+  out << "\n\n## NONTERMINALS\n";
   for (const auto& [_, nonterm] : sorted_nonterminals) {
     out << nonterm << " ";
   }
-  out << "\n\n# PRODUCTIONS\n";
+  out << "\n\n## PRODUCTIONS\n";
   for (const Production& prod : table.productions) {
     out << prod << "\n\n";
   }
-  out << "# ACTION\n| state | ";
+  out << "## ACTION\n| state | ";
   for (std::size_t column = 0; column < table.action_table[0].size();
        ++column) {
     Lookahead column_name = table.GetActionLookahead(column);
@@ -59,7 +61,7 @@ std::ostream& operator<<(std::ostream& out, const LRTable& table) {
     out << "\n";
   }
 
-  out << "\n# GOTO\n| state | ";
+  out << "\n## GOTO\n| state | ";
   for (std::size_t column = 0; column < table.goto_table[0].size(); ++column) {
     Symbol column_name = table.nonterminal_decoding.at(column);
     out << column_name << " | ";
