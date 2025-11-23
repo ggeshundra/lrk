@@ -3,8 +3,8 @@
 namespace lr {
 
 ParseTree::Node::~Node() {
-  if (parent != nullptr) {
-    delete parent;
+  for (Node* child : children) {
+    delete child;
   }
 }
 

@@ -105,7 +105,6 @@ struct hash<vector<lr::Symbol>> {
   size_t operator()(const vector<lr::Symbol>& symbols) const noexcept {
     size_t h = 0;
     for (const lr::Symbol& sym : symbols) {
-      h <<= 1;
       h ^= hash<lr::Symbol>()(sym);
     }
     return h;
@@ -117,7 +116,6 @@ struct hash<lr::Lookahead> {
   size_t operator()(const lr::Lookahead& lookahead) const noexcept {
     size_t h = hash<size_t>()(lookahead.lookahead_size);
     for (const lr::Symbol& sym : lookahead.symbols) {
-      h <<= 1;
       h ^= hash<lr::Symbol>()(sym);
     }
     return h;

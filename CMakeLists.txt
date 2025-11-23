@@ -10,6 +10,14 @@ include_directories(${CMAKE_SOURCE_DIR}/include/core
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
+if (CMAKE_BUILD_TYPE MATCHES "Debug")
+  set(SANITIZERS "-fsanitize=address,undefined")
+
+  add_compile_options(${SANITIZERS}; -g)
+  add_link_options(${SANITIZERS}; -g)
+endif()
+
+
 add_executable(lrgen
   src/core/symbol.cpp
   src/core/production.cpp
@@ -28,7 +36,6 @@ add_executable(lrgen
 add_executable(lr
   src/core/symbol.cpp
   src/core/production.cpp
-  src/core/item.cpp
   src/core/lr_table.cpp
   src/parser/lr_table_md.cpp
   src/parser/tokenizer.cpp
@@ -38,4 +45,3 @@ add_executable(lr
   src/format/parse_tree_format.cpp
   src/parser/parser_main.cpp
 )
-
