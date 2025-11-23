@@ -50,7 +50,7 @@ struct LRTable {
 
   // If a user improperly modifies the contents of the LR Table markdown file,
   // the behavior is undefined
-  LRTable(std::istream& in, std::size_t lookahead_size);
+  LRTable(std::istream& in);
 };
 
 }  // namespace lr

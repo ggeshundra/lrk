@@ -11,6 +11,7 @@ std::ostream& operator<<(std::ostream& out, const LRTable& table) {
       table.terminal_decoding.begin(), table.terminal_decoding.end());
   std::map<std::size_t, Symbol> sorted_nonterminals(
       table.nonterminal_decoding.begin(), table.nonterminal_decoding.end());
+  out << "# k = " << table.lookahead_size << "\n";
   out << "# TERMINALS\n";
   for (const auto& [_, term] : sorted_terminals) {
     out << term << " ";

@@ -11,8 +11,10 @@ struct Symbol {
   std::string name;
   bool is_terminal = true;
 
-  inline static const std::unordered_set<u_char> escaping{
+  inline static const std::unordered_set<u_char> escaping_characters{
       '\\', '\"', '|', '{', '}', '[', ']', '<', '>'};
+  inline static const std::unordered_set<std::string> epsilon_characters{
+      "ε", "ɛ", "ϵ", "ⲉ", "𝛆", "𝛜", "𝜀", "𝜖", "𝜺", "𝝐", "𝝴", "𝞊", "𝞮", "𝟄"};
 
   bool operator==(const Symbol& other) const;
 
@@ -23,6 +25,9 @@ struct Symbol {
 
   // Get a deescaped name of the Symbol for safe input from md format
   std::string GetNameWithoutEscaping() const;
+
+  // Returns an amount of UTF-8 code points in the name
+  std::size_t GetUTF8StringLength() const;
 
   Symbol(const std::string& name = "", bool is_terminal = true);
 };

@@ -7,32 +7,35 @@
 
 namespace lr {
 
-ParseTree LRParser::Parse(const std::vector<Symbol>& symbols) const {
+ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
   std::stack<StackObject> stack;
   stack.push({0, Symbol{""}});
   std::size_t actual_read_size = std::max(1ul, table.lookahead_size);
   std::size_t left_border = 0;
   std::size_t right_border = 0;
+  std::size_t translation_left_border = 1 + symbols[0].whitespaces_before;
   Lookahead lookahead{actual_read_size};
   ParseTree parse_tree;
   for (; right_border < symbols.size() && right_border < actual_read_size;
        ++right_border) {
-    lookahead.symbols.push_back(symbols[right_border]);
+    lookahead.symbols.push_back(symbols[right_border].sym);
   }
 
   bool should_read = false;
   while (true) {
     if (should_read) {
       if (right_border < symbols.size()) {
-        lookahead.symbols.push_back(symbols[right_border]);
+        lookahead.symbols.push_back(symbols[right_border].sym);
       }
       if (lookahead.symbols.empty()) {
         throw std::invalid_argument{
             "Parse error - missing tokens at the end of the line"};
       }
+      translation_left_border += symbols[left_border].sym.GetUTF8StringLength();
       lookahead.symbols.pop_front();
       ++left_border;
       ++right_border;
+      translation_left_border += symbols[left_border].whitespaces_before;
     }
 
     std::size_t action_column = table.GetActionColumn(lookahead);
@@ -48,8 +51,8 @@ ParseTree LRParser::Parse(const std::vector<Symbol>& symbols) const {
         std::ostringstream osstream;
         osstream << lookahead;
         std::string exception_string{
-            "Parse error at " + std::to_string(left_border) +
-            " - can't parse \'" + osstream.str() + "\'"};
+            "Parse error at " + std::to_string(translation_left_border) +
+            " - can't parse tokens \'" + osstream.str() + "\'"};
         throw std::invalid_argument(exception_string);
       }
       case LRTable::ActionType::Reduce: {

@@ -6,16 +6,13 @@ bool Symbol::operator==(const Symbol& other) const {
   return name == other.name && is_terminal == other.is_terminal;
 }
 
-bool Symbol::IsEpsilon() const {
-  static const std::unordered_set<std::string> epsilon{"ε", "ϵ"};
-  return epsilon.contains(name);
-}
+bool Symbol::IsEpsilon() const { return epsilon_characters.contains(name); }
 
 std::string Symbol::GetNameWithEscaping() const {
   std::string result;
   for (u_char c : name) {  // Safe, since ASCII bytes are < 128,
                            // multibyte chars are > 127
-    if (escaping.contains(c)) {
+    if (escaping_characters.contains(c)) {
       result += '\\';
     }
     result += c;
@@ -27,12 +24,23 @@ std::string Symbol::GetNameWithoutEscaping() const {
   std::string result;
   for (u_char c : name) {  // Safe, since ASCII bytes are < 128,
                            // multibyte chars are > 127
-    if (escaping.contains(c) && !result.empty() && result.back() == '\\') {
+    if (escaping_characters.contains(c) && !result.empty() &&
+        result.back() == '\\') {
       result.pop_back();
     }
     result += c;
   }
   return result;
+}
+
+std::size_t Symbol::GetUTF8StringLength() const {
+  std::size_t length = 0;
+  for (u_char c : name) {
+    if ((c & 0xc0) != 0x80) {
+      ++length;
+    }
+  }
+  return length;
 }
 
 Symbol::Symbol(const std::string& name, bool is_terminal)

@@ -15,10 +15,15 @@ struct Tokenizer {
     ~TrieNode();
   };
 
+  struct Token {
+    Symbol sym;
+    std::size_t whitespaces_before;
+  };
+
   std::unordered_set<Symbol> terminals;
   TrieNode* trie_root;
 
-  std::vector<Symbol> Tokenize(const std::string& input) const;
+  std::vector<Token> Tokenize(const std::string& input) const;
 
   Tokenizer(const std::unordered_set<Symbol>& terminals);
 

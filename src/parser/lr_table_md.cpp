@@ -4,8 +4,15 @@
 
 namespace lr {
 
-LRTable::LRTable(std::istream& in, std::size_t lookahead_size)
-    : lookahead_size(lookahead_size) {
+LRTable::LRTable(std::istream& in)
+    : lookahead_size([&in]() {
+        std::string line;
+        std::getline(in, line);
+        std::istringstream line_stream(line);
+        std::string buffer;
+        line_stream >> buffer >> buffer >> buffer >> buffer;
+        return std::stoul(buffer);
+      }()) {
   enum class ParseStage { Term, Nonterm, Prod, Action, Goto };
 
   try {

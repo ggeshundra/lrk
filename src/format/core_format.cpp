@@ -47,7 +47,7 @@ std::ostream& operator<<(std::ostream& out, const Item& item) {
     for (const Lookahead& lookahead : item.lookaheads) {
       out << lookahead << " ";
       if (++idx != item.lookaheads.size()) {
-        out << ": ";
+        out << "¦ ";
       }
     }
   }

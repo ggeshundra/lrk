@@ -7,8 +7,7 @@
 
 auto ParseArguments(int argc, char** argv) {
   cxxopts::Options options("LR", "LR Parser");
-  options.add_options()("l,lookahead", "Lookahead size",
-                        cxxopts::value<std::size_t>())(
+  options.add_options()(
       "in", "Input path to file with generated LR table in md format",
       cxxopts::value<std::string>())(
       "out", "Output path to file with parse tree in dot format",
@@ -18,7 +17,6 @@ auto ParseArguments(int argc, char** argv) {
 }
 
 void HelpPage() {
-  std::cout << "-l --lookahead\nLookahead size\n";
   std::cout
       << "--in\nInput path to file with generated LR table in md format\n";
   std::cout << "--out\nOutput path to file with parse tree in dot format, "
@@ -26,10 +24,9 @@ void HelpPage() {
   std::cout << "-h --help\nPrint help page\n";
 }
 
-int Parse(std::size_t lookahead, const std::string& in_path,
-          const std::string& out_path) {
+int Parse(const std::string& in_path, const std::string& out_path) {
   std::ifstream in_file{in_path};
-  lr::LRTable table{in_file, lookahead};
+  lr::LRTable table{in_file};
   std::cout << "Table parsed successfully\n";
   std::unordered_set<lr::Symbol> terminals;
   for (const auto& [sym, _] : table.terminal_encoding) {
@@ -42,7 +39,7 @@ int Parse(std::size_t lookahead, const std::string& in_path,
 
   std::string line;
   std::getline(std::cin, line);
-  std::vector<lr::Symbol> symbols = tokenizer.Tokenize(line);
+  std::vector<lr::Tokenizer::Token> symbols = tokenizer.Tokenize(line);
   lr::ParseTree parse_tree = parser.Parse(symbols);
   std::cout << "Parse tree constructed\n";
 
@@ -59,18 +56,15 @@ int main(int argc, char* argv[]) {
       HelpPage();
       return 0;
     }
-    if (!options_parsed.contains("in") ||
-        !options_parsed.contains("lookahead")) {
+    if (!options_parsed.contains("in")) {
       std::cerr << "Please, enter path to markdown file with the generated LR "
-                   "table with --in flag and the used lookahead size with "
-                   "-l,--lookahead flag, or use -h to show the help page\n";
+                   "table with --in flag or use -h to show the help page\n";
       return 1;
     }
 
-    std::size_t lookahead = options_parsed["lookahead"].as<std::size_t>();
     std::string in_path = options_parsed["in"].as<std::string>();
     std::string out_path = options_parsed["out"].as<std::string>();
-    Parse(lookahead, in_path, out_path);
+    Parse(in_path, out_path);
   } catch (std::exception& e) {
     std::cerr << e.what() << "\n";
     return 1;

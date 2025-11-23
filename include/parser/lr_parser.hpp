@@ -2,6 +2,7 @@
 
 #include "lr_table.hpp"
 #include "parse_tree.hpp"
+#include "tokenizer.hpp"
 
 namespace lr {
 
@@ -13,7 +14,7 @@ struct LRParser {
 
   const LRTable& table;
 
-  ParseTree Parse(const std::vector<Symbol>& symbols) const;
+  ParseTree Parse(const std::vector<Tokenizer::Token>& symbols) const;
 
   LRParser(const LRTable& table);
 };
