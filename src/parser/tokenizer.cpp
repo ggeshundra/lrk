@@ -16,7 +16,7 @@ auto Tokenizer::Tokenize(const std::string& input) const -> std::vector<Token> {
   std::invalid_argument exception{
       "Invalid string \'" + input +
       "\' - cannot be greedy tokenized into given terminals"};
-  std::size_t whitespaces_counter = 0;
+  std::size_t whitespace_counter = 0;
 
   auto safe_pushback = [&]() {
     if (curr_node == trie_root) {
@@ -25,20 +25,20 @@ auto Tokenizer::Tokenize(const std::string& input) const -> std::vector<Token> {
     if (curr_node->end_of_symbol == nullptr) {
       throw exception;
     }
-    result.push_back({*curr_node->end_of_symbol, whitespaces_counter});
-    whitespaces_counter = 0;
+    result.push_back({*curr_node->end_of_symbol, whitespace_counter});
+    whitespace_counter = 0;
     curr_node = trie_root;
   };
   for (std::uint8_t c : input) {
     if (c == ' ') {
       safe_pushback();
-      ++whitespaces_counter;
+      ++whitespace_counter;
       continue;
     }
     if (!curr_node->children.contains(c)) {
       safe_pushback();
       if (!curr_node->children.contains(c)) {
-        throw exception;
+        throw exception;  // None of the terminals begin with c
       }
     }
     curr_node = curr_node->children[c];

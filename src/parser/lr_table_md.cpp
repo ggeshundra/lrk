@@ -16,7 +16,7 @@ LRTable::LRTable(std::istream& in)
   enum class ParseStage { Term, Nonterm, Prod, Action, Goto };
 
   try {
-    ParseStage curr_stage;
+    ParseStage curr_stage = ParseStage::Term;
     std::string line;
     std::size_t action_columns = 0;
     std::size_t goto_columns = 0;

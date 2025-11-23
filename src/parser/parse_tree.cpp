@@ -22,8 +22,7 @@ void ParseTree::ApplyProduction(const Production& prod) {
 }
 
 void ParseTree::PushTerminal(const Symbol& term) {
-  Node* term_node = new Node{term};
-  top_level_nodes.push_back(term_node);
+  top_level_nodes.push_back(new Node{term});
 }
 
 ParseTree::~ParseTree() {
