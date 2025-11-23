@@ -19,12 +19,12 @@ ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
     translation_left_border += symbols[0].whitespaces_before;
   }
   Lookahead lookahead{actual_read_size};
-  ParseTree parse_tree;
   for (; right_border < symbols.size() && right_border < actual_read_size;
        ++right_border) {
     lookahead.symbols.push_back(symbols[right_border].sym);
   }
 
+  ParseTree parse_tree;
   bool should_read = false;
   while (true) {
     if (should_read) {
@@ -32,7 +32,7 @@ ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
         lookahead.symbols.push_back(symbols[right_border].sym);
       }
       if (lookahead.symbols.empty()) {
-        throw std::invalid_argument{
+        throw std::runtime_error{
             "Parse error - missing tokens at the end of the line"};
       }
       translation_left_border += symbols[left_border].sym.GetUTF8StringLength();
@@ -46,7 +46,6 @@ ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
 
     std::size_t action_column = table.GetActionColumn(lookahead);
     std::size_t curr_state = stack.top().state;
-    const Symbol& reading_symbol = lookahead.symbols.front();
     const LRTable::ActionCell& action_cell =
         table.action_table[curr_state][action_column];
     switch (action_cell.action_type) {
@@ -60,7 +59,7 @@ ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
                                      std::to_string(translation_left_border) +
                                      " - can't parse tokens \'" +
                                      osstream.str() + "\'"};
-        throw std::invalid_argument(exception_string);
+        throw std::runtime_error(exception_string);
       }
       case LRTable::ActionType::Reduce: {
         std::size_t prod_idx = action_cell.action_number;
@@ -77,7 +76,12 @@ ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
         should_read = false;
       } break;
       case LRTable::ActionType::Shift: {
+        if (lookahead.symbols.empty()) {
+          throw std::runtime_error{
+              "Parse error - missing tokens at the end of the line"};
+        }
         std::size_t shift_state = action_cell.action_number;
+        const Symbol& reading_symbol = lookahead.symbols.front();
         stack.push({reading_symbol, shift_state});
         parse_tree.PushTerminal(reading_symbol);
         should_read = true;
