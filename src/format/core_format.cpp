@@ -26,6 +26,9 @@ std::ostream& operator<<(std::ostream& out, const Production& prod) {
   for (const Symbol& sym : prod.rhs) {
     out << sym << " ";
   }
+  if (prod.rhs.empty()) {
+    out << "ε ";
+  }
   out << "]";
   return out;
 }

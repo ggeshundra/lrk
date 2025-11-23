@@ -3,7 +3,6 @@
 #include <iostream>
 
 #include "item.hpp"
-#include "symbol.hpp"
 
 namespace lr {
 

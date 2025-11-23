@@ -75,20 +75,22 @@ LRTable::LRTable(std::istream& in)
           }
         } break;
         case ParseStage::Prod: {
-          Production to_add{Symbol{"placeholder"}, {}, productions.size()};
+          Symbol lhs{"placeholder"};
+          std::vector<lr::Symbol> rhs;
           line_stream >> part;
           while (line_stream >> part) {
             Symbol prod_sym{part, true};
             prod_sym.name = prod_sym.GetNameWithoutEscaping();
             prod_sym.is_terminal = terminal_encoding.contains(prod_sym);
-            if (to_add.lhs.name == "placeholder") {
-              to_add.lhs = prod_sym;
+            if (lhs.name == "placeholder") {
+              lhs = prod_sym;
               line_stream >> part;
             } else {
-              to_add.rhs.push_back(prod_sym);
+              rhs.push_back(prod_sym);
             }
           }
-          to_add.rhs.pop_back();
+          rhs.pop_back();
+          Production to_add{lhs, rhs, productions.size()};
           productions.push_back(to_add);
         } break;
         case ParseStage::Action: {
