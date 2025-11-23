@@ -29,22 +29,23 @@ struct LRTable {
 
   std::vector<std::vector<ActionCell>> action_table;
   std::vector<std::vector<GotoCell>> goto_table;
-  std::unordered_map<Symbol, std::size_t> terminal_encoding;  // 1-Indexation
-  std::unordered_map<std::size_t, Symbol> terminal_decoding;
+  std::unordered_map<Symbol, std::size_t> terminal_encoding;     // 1-Indexation
+  std::unordered_map<std::size_t, Symbol> terminal_decoding;     // 1-Indexation
   std::unordered_map<Symbol, std::size_t> nonterminal_encoding;  // 0-Indexation
-  std::unordered_map<std::size_t, Symbol> nonterminal_decoding;
+  std::unordered_map<std::size_t, Symbol> nonterminal_decoding;  // 0-Indexation
   std::vector<Production> productions;
   const std::size_t lookahead_size;
 
   void UpdateCell(ActionCell& dst, ActionCell src);
 
-  // Encode a lookahead sequence of terminals into a column in the ACTION table
+  // Encode a lookahead sequence of terminals into a column in the ACTION table.
+  // 0 is $^k
   std::size_t GetActionColumn(const Lookahead& lookahead) const;
 
   std::size_t FindActionColumnsAmount() const;
 
   // Decode a column index from the ACTION table into a lookahead sequence of
-  // terminals
+  // terminals. 0 is $^k
   Lookahead GetActionLookahead(std::size_t column) const;
 
   // LRGen exclusive
