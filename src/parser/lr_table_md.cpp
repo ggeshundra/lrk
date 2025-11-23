@@ -60,28 +60,28 @@ LRTable::LRTable(std::istream& in)
           while (line_stream >> part) {
             Symbol term{part, true};
             term.name = term.GetNameWithoutEscaping();
-            std::size_t term_code = terminal_encoding.size() + 1;
-            terminal_encoding[term] = term_code;
-            terminal_decoding[term_code] = term;
+            std::size_t terminal_code = terminal_encoding.size() + 1;
+            terminal_encoding.insert({term, terminal_code});
+            terminal_decoding.insert({terminal_code, term});
           }
         } break;
         case ParseStage::Nonterm: {
           while (line_stream >> part) {
             Symbol nonterm{part, false};
             nonterm.name = nonterm.GetNameWithoutEscaping();
-            std::size_t nonterm_code = nonterminal_encoding.size();
-            nonterminal_encoding[nonterm] = nonterm_code;
-            nonterminal_decoding[nonterm_code] = nonterm;
+            std::size_t nonterminal_code = nonterminal_encoding.size();
+            nonterminal_encoding.insert({nonterm, nonterminal_code});
+            nonterminal_decoding.insert({nonterminal_code, nonterm});
           }
         } break;
         case ParseStage::Prod: {
-          Production to_add{{}, {}, productions.size()};
+          Production to_add{Symbol{"placeholder"}, {}, productions.size()};
           line_stream >> part;
           while (line_stream >> part) {
             Symbol prod_sym{part, true};
             prod_sym.name = prod_sym.GetNameWithoutEscaping();
             prod_sym.is_terminal = terminal_encoding.contains(prod_sym);
-            if (to_add.lhs.name.empty()) {
+            if (to_add.lhs.name == "placeholder") {
               to_add.lhs = prod_sym;
               line_stream >> part;
             } else {
@@ -112,7 +112,7 @@ LRTable::LRTable(std::istream& in)
                     LRTable::ActionType::Reduce;
               }
               std::string action_number_string;
-              for (u_char c : part) {
+              for (std::uint8_t c : part) {
                 if (!isdigit(c)) {
                   continue;
                 }

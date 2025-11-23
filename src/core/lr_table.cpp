@@ -1,5 +1,6 @@
 #include "lr_table.hpp"
 
+#include <algorithm>
 #include <ranges>
 #include <stdexcept>
 

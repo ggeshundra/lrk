@@ -21,6 +21,7 @@ Production::Production(const Symbol& lhs, const std::vector<Symbol>& rhs,
             "ε can only appear alone on the RHS of a production");
       }
       this->rhs.clear();
+      break;
     }
   }
 }

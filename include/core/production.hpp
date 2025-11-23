@@ -11,6 +11,7 @@ struct Production {
 
   bool operator==(const Production& other) const;
 
+  // When rhs is a single Epsilon Symbol, rhs becomes an empty vector
   Production(const Symbol& lhs, const std::vector<Symbol>& rhs,
              std::size_t index);
 };

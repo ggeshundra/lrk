@@ -9,7 +9,7 @@ std::ostream& operator<<(std::ostream& out, const Symbol& sym) {
 
 std::ostream& operator<<(std::ostream& out, const Lookahead& lookahead) {
   for (std::size_t i = 0; i < lookahead.lookahead_size; ++i) {
-    if (i < lookahead.Size()) {
+    if (i < lookahead.symbols.size()) {
       out << lookahead.symbols[i];
     } else {
       out << "$";

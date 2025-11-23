@@ -1,5 +1,6 @@
 #include "grammar.hpp"
 
+#include <algorithm>
 #include <queue>
 #include <stdexcept>
 

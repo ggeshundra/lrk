@@ -1,5 +1,7 @@
 #include "symbol.hpp"
 
+#include <algorithm>
+
 namespace lr {
 
 bool Symbol::operator==(const Symbol& other) const {
@@ -10,8 +12,8 @@ bool Symbol::IsEpsilon() const { return epsilon_characters.contains(name); }
 
 std::string Symbol::GetNameWithEscaping() const {
   std::string result;
-  for (u_char c : name) {  // Safe, since ASCII bytes are < 128,
-                           // multibyte chars are > 127
+  for (std::uint8_t c : name) {  // Safe, since ASCII bytes are < 0x80,
+                                 // multibyte chars are >= 0x80
     if (escaping_characters.contains(c)) {
       result += '\\';
     }
@@ -22,12 +24,14 @@ std::string Symbol::GetNameWithEscaping() const {
 
 std::string Symbol::GetNameWithoutEscaping() const {
   std::string result;
-  for (u_char c : name) {  // Safe, since ASCII bytes are < 128,
-                           // multibyte chars are > 127
-    if (escaping_characters.contains(c) && !result.empty() &&
-        result.back() == '\\') {
-      result.pop_back();
+  bool prev_backslash = false;
+  for (std::uint8_t c : name) {  // Safe, since ASCII bytes are < 0x80,
+    // multibyte chars are >= 0x80
+    if (!prev_backslash && c == '\\') {
+      prev_backslash = true;
+      continue;
     }
+    prev_backslash = false;
     result += c;
   }
   return result;
@@ -35,8 +39,8 @@ std::string Symbol::GetNameWithoutEscaping() const {
 
 std::size_t Symbol::GetUTF8StringLength() const {
   std::size_t length = 0;
-  for (u_char c : name) {
-    if ((c & 0xc0) != 0x80) {
+  for (std::uint8_t c : name) {
+    if ((c & 0xC0) != 0x80) {
       ++length;
     }
   }
@@ -46,23 +50,19 @@ std::size_t Symbol::GetUTF8StringLength() const {
 Symbol::Symbol(const std::string& name, bool is_terminal)
     : name(name), is_terminal(is_terminal) {}
 
-std::size_t Lookahead::Size() const { return symbols.size(); }
-
 bool Lookahead::operator==(const Lookahead& other) const {
   return symbols == other.symbols && lookahead_size == other.lookahead_size;
 }
-
-Lookahead::Lookahead(std::size_t lookahead_size)
-    : lookahead_size(lookahead_size) {}
 
 std::unordered_set<Lookahead> LookaheadSetsConcat(
     const std::unordered_set<Lookahead>& first,
     const std::unordered_set<Lookahead>& second) {
   std::unordered_set<Lookahead> result;
+  result.reserve(first.size() * std::max<std::size_t>(1, second.size()));
   for (const Lookahead& first_part : first) {
     std::size_t lookahead_size = first_part.lookahead_size;
     // Simple case is processed here
-    if (first_part.Size() == lookahead_size) {
+    if (first_part.symbols.size() == lookahead_size) {
       result.insert(first_part);
       continue;
     }

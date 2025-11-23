@@ -1,23 +1,28 @@
 #pragma once
 
+#include <cstdint>
 #include <deque>
 #include <string>
+#include <type_traits>
 #include <unordered_set>
 #include <vector>
 
 namespace lr {
 
+// A simple wrapper with convenient functions for strings, categorized as atomic
+// tokens - terminals and nonterminals.
 struct Symbol {
   std::string name;
   bool is_terminal = true;
 
-  inline static const std::unordered_set<u_char> escaping_characters{
+  inline static const std::unordered_set<std::uint8_t> escaping_characters{
       '\\', '\"', '|', '{', '}', '[', ']', '<', '>'};
   inline static const std::unordered_set<std::string> epsilon_characters{
       "ε", "ɛ", "ϵ", "ⲉ", "𝛆", "𝛜", "𝜀", "𝜖", "𝜺", "𝝐", "𝝴", "𝞊", "𝞮", "𝟄"};
 
   bool operator==(const Symbol& other) const;
 
+  // Whether this symbol name is exactly one of epsilon_characters
   bool IsEpsilon() const;
 
   // Get an escaped name of the Symbol for safe output in md and dot formats
@@ -29,26 +34,26 @@ struct Symbol {
   // Returns an amount of UTF-8 code points in the name
   std::size_t GetUTF8StringLength() const;
 
-  Symbol(const std::string& name = "", bool is_terminal = true);
+  Symbol(const std::string& name, bool is_terminal = true);
 };
 
 // A wrapper class for a string of symbols. Is a proper lookahead_size
 // lookahead sequence, if all the inserted symbols are terminals. If
-// nonterminals are inserted, then the struct may only be used in passing to
-// GetFirstSet() function in Grammar class
+// nonterminals are inserted, then the struct may only be used in order to get
+// first sets from the FirstSetContainer class
 struct Lookahead {
-  std::deque<Symbol> symbols;
+  std::deque<Symbol> symbols;  // To insert Symbols in front for parsing
   const std::size_t lookahead_size;
   bool only_terminals = true;
 
-  std::size_t Size() const;
-
   bool operator==(const Lookahead& other) const;
 
+  // Inserts symbols from an iterable entity. If the Lookahead instance contains
+  // only terminal Symbols, then the size doesn't exceed the lookahead_size
   template <typename Iterable>
   void InsertSymbols(const Iterable& iterable) {
     if constexpr (std::is_same_v<std::decay_t<Iterable>, Symbol>) {
-      if (only_terminals && Size() >= lookahead_size) {
+      if (only_terminals && symbols.size() >= lookahead_size) {
         return;
       }
       if (!iterable.is_terminal) {
@@ -57,7 +62,7 @@ struct Lookahead {
       symbols.push_back(iterable);
     } else {
       for (const Symbol& sym : iterable) {
-        if (only_terminals && Size() >= lookahead_size) {
+        if (only_terminals && symbols.size() >= lookahead_size) {
           return;
         }
         if (!sym.is_terminal) {
@@ -68,8 +73,9 @@ struct Lookahead {
     }
   }
 
-  Lookahead(std::size_t lookahead_size);
-
+  // A variadic constructor that iterates over all the iterable entities and
+  // inserts the symbols from them. If the Lookahead instance contains only
+  // terminal Symbols, then the size doesn't exceed the lookahead_size
   template <typename... Iterables>
   Lookahead(std::size_t lookahead_size, const Iterables&... other)
       : lookahead_size(lookahead_size) {

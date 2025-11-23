@@ -9,7 +9,7 @@ namespace lr {
 // Simple, greedy tokenizer based on trie
 struct Tokenizer {
   struct TrieNode {
-    std::unordered_map<u_char, TrieNode*> children;
+    std::unordered_map<std::uint8_t, TrieNode*> children;
     const Symbol* end_of_symbol = nullptr;
 
     ~TrieNode();

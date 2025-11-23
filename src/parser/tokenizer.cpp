@@ -29,7 +29,7 @@ auto Tokenizer::Tokenize(const std::string& input) const -> std::vector<Token> {
     whitespaces_counter = 0;
     curr_node = trie_root;
   };
-  for (u_char c : input) {
+  for (std::uint8_t c : input) {
     if (c == ' ') {
       safe_pushback();
       ++whitespaces_counter;
@@ -51,7 +51,7 @@ Tokenizer::Tokenizer(const std::unordered_set<Symbol>& terminals)
     : terminals(terminals), trie_root(new TrieNode) {
   for (const Symbol& term : terminals) {
     TrieNode* curr_node = trie_root;
-    for (u_char c : term.name) {
+    for (std::uint8_t c : term.name) {
       if (!curr_node->children.contains(c)) {
         curr_node->children[c] = new TrieNode;
       }

@@ -1,5 +1,6 @@
 #include "lr_parser.hpp"
 
+#include <algorithm>
 #include <sstream>
 #include <stack>
 
@@ -9,7 +10,7 @@ namespace lr {
 
 ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
   std::stack<StackObject> stack;
-  stack.push({0, Symbol{""}});
+  stack.push({0, Symbol{"placeholder"}});
   std::size_t actual_read_size = std::max(1ul, table.lookahead_size);
   std::size_t left_border = 0;
   std::size_t right_border = 0;

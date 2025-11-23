@@ -56,7 +56,7 @@ std::vector<lr::Production> ParseProductions(const std::string& in_path) {
     }
     try {
       std::istringstream line_stream(line);
-      lr::Symbol lhs;
+      lr::Symbol lhs{"placeholder"};
       std::string arrow;
       line_stream >> lhs.name >> arrow;
       if (arrow != "->") {
@@ -64,7 +64,7 @@ std::vector<lr::Production> ParseProductions(const std::string& in_path) {
       }
 
       std::vector<lr::Symbol> rhs;
-      lr::Symbol rhs_part;
+      lr::Symbol rhs_part{"placeholder"};
       while (line_stream >> rhs_part.name) {
         if (rhs_part.name == "|") {
           PushProduction(productions, lhs, rhs, line);

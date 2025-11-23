@@ -71,13 +71,13 @@ LRTable::LRTable(const LRAutomaton& automaton)
   const Grammar& grammar = automaton.grammar;
   for (const Symbol& term : grammar.terminals) {
     std::size_t terminal_code = terminal_encoding.size() + 1;
-    terminal_encoding[term] = terminal_code;
-    terminal_decoding[terminal_code] = term;
+    terminal_encoding.insert({term, terminal_code});
+    terminal_decoding.insert({terminal_code, term});
   }
   for (const Symbol& nonterm : grammar.nonterminals) {
     std::size_t nonterminal_code = nonterminal_encoding.size();
-    nonterminal_encoding[nonterm] = nonterminal_code;
-    nonterminal_decoding[nonterminal_code] = nonterm;
+    nonterminal_encoding.insert({nonterm, nonterminal_code});
+    nonterminal_decoding.insert({nonterminal_code, nonterm});
   }
 
   action_table.resize(automaton.states.size(),
