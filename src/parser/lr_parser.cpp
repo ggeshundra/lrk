@@ -10,7 +10,7 @@ namespace lr {
 
 ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
   std::stack<StackObject> stack;
-  stack.push({0, Symbol{"placeholder"}});
+  stack.push({Symbol{"placeholder"}, 0});
   std::size_t actual_read_size = std::max(1ul, table.lookahead_size);
   std::size_t left_border = 0;
   std::size_t right_border = 0;
@@ -72,13 +72,13 @@ ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
         std::size_t goto_column = table.nonterminal_encoding.at(prod.lhs);
         const LRTable::GotoCell& goto_cell =
             table.goto_table[curr_state][goto_column];
-        stack.push({goto_cell.goto_state, prod.lhs});
+        stack.push({prod.lhs, goto_cell.goto_state});
         parse_tree.ApplyProduction(prod);
         should_read = false;
       } break;
       case LRTable::ActionType::Shift: {
         std::size_t shift_state = action_cell.action_number;
-        stack.push({shift_state, reading_symbol});
+        stack.push({reading_symbol, shift_state});
         parse_tree.PushTerminal(reading_symbol);
         should_read = true;
       }

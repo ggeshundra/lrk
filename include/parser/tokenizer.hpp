@@ -20,7 +20,6 @@ struct Tokenizer {
     std::size_t whitespaces_before;
   };
 
-  std::unordered_set<Symbol> terminals;
   TrieNode* trie_root;
 
   std::vector<Token> Tokenize(const std::string& input) const;

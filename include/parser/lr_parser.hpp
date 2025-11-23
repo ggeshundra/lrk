@@ -8,8 +8,8 @@ namespace lr {
 
 struct LRParser {
   struct StackObject {
-    std::size_t state;
     Symbol sym;
+    std::size_t state;
   };
 
   const LRTable& table;

@@ -48,7 +48,7 @@ auto Tokenizer::Tokenize(const std::string& input) const -> std::vector<Token> {
 }
 
 Tokenizer::Tokenizer(const std::unordered_set<Symbol>& terminals)
-    : terminals(terminals), trie_root(new TrieNode) {
+    : trie_root(new TrieNode) {
   for (const Symbol& term : terminals) {
     TrieNode* curr_node = trie_root;
     for (std::uint8_t c : term.name) {
