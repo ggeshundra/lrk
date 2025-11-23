@@ -11,9 +11,9 @@ namespace lr {
 // integral part of Grammar
 struct FirstSetContainer {
   std::unordered_map<Symbol, std::unordered_set<Lookahead>>
-      first_set_by_symbol;  // each Lookahead is exactly lookahead_size
+      first_set_by_symbol;  // each Lookahead is at most lookahead_size
   std::unordered_map<ItemNoLookahead, std::unordered_set<Lookahead>>
-      first_set_by_suffix;  // exactly Lookahead is exactly lookahead_size
+      first_set_by_suffix;  // each Lookahead is at most lookahead_size
   const std::size_t lookahead_size;
 
   void InitializeBySymbol(const std::unordered_set<Symbol>& terminals,
