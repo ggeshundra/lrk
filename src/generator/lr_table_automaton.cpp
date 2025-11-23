@@ -43,9 +43,8 @@ void LRTable::FillTables(const LRAutomaton& automaton) {
         if (lookahead_size == 0) {
           shift_first_set.insert({1ul, sym});
         } else {
-          shift_first_set =
-              grammar.first
-                  .first_set_by_suffix[{item.production, item.dot_position}];
+          shift_first_set = grammar.first.first_set_by_suffix.at(
+              {item.production, item.dot_position});
           shift_first_set =
               LookaheadSetsConcat(shift_first_set, item.lookaheads);
         }
