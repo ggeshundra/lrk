@@ -15,16 +15,6 @@ bool LRTable::ActionCell::operator!=(const ActionCell& other) const {
   return !(*this == other);
 }
 
-std::size_t LRTable::GetActionColumn(const Lookahead& lookahead) const {
-  std::size_t column = 0;
-  std::size_t power = 1;
-  for (const Symbol& sym : lookahead.symbols) {
-    column += terminal_encoding.at(sym) * power;
-    power *= terminal_encoding.size();
-  }
-  return column;
-}
-
 std::size_t LRTable::FindActionColumnsAmount() const {
   std::size_t columns = 1;
   std::size_t power = terminal_encoding.size();
@@ -35,9 +25,20 @@ std::size_t LRTable::FindActionColumnsAmount() const {
   return columns;
 }
 
+std::size_t LRTable::GetActionColumn(const Lookahead& lookahead) const {
+  std::size_t column = 0;
+  std::size_t power = 1;
+  for (const Symbol& sym : lookahead.symbols) {
+    column += terminal_encoding.at(sym) * power;
+    power *= terminal_encoding.size();
+  }
+  return column;
+}
+
 Lookahead LRTable::GetActionLookahead(std::size_t column) const {
   Lookahead out{std::max(1ul, lookahead_size)};
-  std::size_t base = terminal_encoding.size();
+  std::size_t base =
+      terminal_encoding.size();  // No terminal case is sieved during LRGen
   while (column > 0) {
     std::size_t digit = --column % base + 1;
     column /= base;

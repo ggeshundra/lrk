@@ -38,14 +38,14 @@ struct LRTable {
 
   void UpdateCell(ActionCell& dst, ActionCell src);
 
-  // Encode a lookahead sequence of terminals into a column in the ACTION table.
-  // 0 is $^k
-  std::size_t GetActionColumn(const Lookahead& lookahead) const;
-
   std::size_t FindActionColumnsAmount() const;
 
+  // Encode a lookahead sequence of terminals into a column in the ACTION table.
+  // Is used in LRGen. 0 is $^k
+  std::size_t GetActionColumn(const Lookahead& lookahead) const;
+
   // Decode a column index from the ACTION table into a lookahead sequence of
-  // terminals. 0 is $^k
+  // terminals. Is used in LR. 0 is $^k
   Lookahead GetActionLookahead(std::size_t column) const;
 
   // LRGen exclusive

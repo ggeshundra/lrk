@@ -56,9 +56,10 @@ ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
       case LRTable::ActionType::Error: {
         std::ostringstream osstream;
         osstream << lookahead;
-        std::string exception_string{
-            "Parse error at " + std::to_string(translation_left_border) +
-            " - can't parse tokens \'" + osstream.str() + "\'"};
+        std::string exception_string{"Parse error at position " +
+                                     std::to_string(translation_left_border) +
+                                     " - can't parse tokens \'" +
+                                     osstream.str() + "\'"};
         throw std::invalid_argument(exception_string);
       }
       case LRTable::ActionType::Reduce: {
