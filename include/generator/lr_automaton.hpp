@@ -8,7 +8,9 @@ namespace lr {
 struct LRAutomaton {
   struct State {
     std::unordered_set<Item> kernel_items;
-    std::unordered_set<Item> closure_items;
+    std::unordered_set<Item>
+        closure_items;  // Are saved not to recompute when formatting and
+                        // constructing LRTable
     std::unordered_map<Symbol, std::size_t> transitions;
   };
 

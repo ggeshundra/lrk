@@ -64,7 +64,7 @@ std::unordered_set<Item> Grammar::GetClosure(
 }
 
 void Grammar::AugmentStartSymbol() {
-  std::size_t max_apostrophes;
+  std::size_t max_apostrophes = 0;
   auto detect_conflicting_start_symbol = [](const Symbol& sym) {
     if (sym.name.empty() || sym.name[0] != 'S') {
       return false;

@@ -134,7 +134,7 @@ struct hash<unordered_set<lr::Lookahead>> {
       const unordered_set<lr::Lookahead>& lookaheads) const noexcept {
     size_t h = 0;
     for (const lr::Lookahead& lookahead : lookaheads) {
-      lr::GeneralizedHashMutation(h, lookahead);
+      h ^= hash<lr::Lookahead>()(lookahead);
     }
     return h;
   }

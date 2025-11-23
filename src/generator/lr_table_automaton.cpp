@@ -12,8 +12,8 @@ void LRTable::FillTables(const LRAutomaton& automaton) {
   Item accept_item = *automaton.states[0].kernel_items.begin();
   accept_item.dot_position = 1;
 
-  for (std::size_t i = 0; i < automaton.states.size(); ++i) {
-    const LRAutomaton::State& state = automaton.states[i];
+  for (std::size_t row = 0; row < automaton.states.size(); ++row) {
+    const LRAutomaton::State& state = automaton.states[row];
     for (const Item& item : state.closure_items) {
       if (item == accept_item) {
         continue;
@@ -23,13 +23,13 @@ void LRTable::FillTables(const LRAutomaton& automaton) {
         if (lookahead_size == 0) {
           for (std::size_t column = 0; column < action_table[0].size();
                ++column) {
-            UpdateCell(action_table[i][column],
+            UpdateCell(action_table[row][column],
                        ActionCell{ActionType::Reduce, item.production->index});
           }
         } else {
           for (const Lookahead& lookahead : item.lookaheads) {
             std::size_t column = GetActionColumn(lookahead);
-            UpdateCell(action_table[i][column],
+            UpdateCell(action_table[row][column],
                        ActionCell{ActionType::Reduce, item.production->index});
           }
         }
@@ -51,14 +51,14 @@ void LRTable::FillTables(const LRAutomaton& automaton) {
 
         for (const Lookahead& shift_read : shift_first_set) {
           std::size_t column = GetActionColumn(shift_read);
-          UpdateCell(action_table[i][column],
+          UpdateCell(action_table[row][column],
                      ActionCell{ActionType::Shift, state.transitions.at(sym)});
         }
       }
       // GOTO
       else {
         std::size_t column = nonterminal_encoding[sym];
-        goto_table[i][column] = GotoCell{state.transitions.at(sym)};
+        goto_table[row][column] = GotoCell{state.transitions.at(sym)};
       }
     }
   }
@@ -86,4 +86,5 @@ LRTable::LRTable(const LRAutomaton& automaton)
 
   FillTables(automaton);
 }
+
 }  // namespace lr
