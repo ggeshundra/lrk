@@ -45,7 +45,7 @@ struct hash<unordered_set<lr::Item>> {
   size_t operator()(const unordered_set<lr::Item>& items) const noexcept {
     size_t h = 0;
     for (const lr::Item& item : items) {
-      h ^= hash<lr::Item>()(item);
+      lr::GeneralizedHashMutation(h, item);
     }
     return h;
   }

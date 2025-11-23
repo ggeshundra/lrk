@@ -90,6 +90,12 @@ std::unordered_set<Lookahead> LookaheadSetsConcat(
     const std::unordered_set<Lookahead>& first,
     const std::unordered_set<Lookahead>& second);
 
+// https://stackoverflow.com/questions/20511347/a-good-hash-function-for-a-vector
+template <typename T>
+void GeneralizedHashMutation(std::size_t& hash, const T& key) {
+  hash ^= std::hash<T>()(key) + 0x9E3779B9 + (hash << 6) + (hash >> 2);
+}
+
 }  // namespace lr
 
 namespace std {
@@ -105,7 +111,7 @@ struct hash<vector<lr::Symbol>> {
   size_t operator()(const vector<lr::Symbol>& symbols) const noexcept {
     size_t h = 0;
     for (const lr::Symbol& sym : symbols) {
-      h ^= hash<lr::Symbol>()(sym);
+      lr::GeneralizedHashMutation(h, sym);
     }
     return h;
   }
@@ -116,7 +122,7 @@ struct hash<lr::Lookahead> {
   size_t operator()(const lr::Lookahead& lookahead) const noexcept {
     size_t h = hash<size_t>()(lookahead.lookahead_size);
     for (const lr::Symbol& sym : lookahead.symbols) {
-      h ^= hash<lr::Symbol>()(sym);
+      lr::GeneralizedHashMutation(h, sym);
     }
     return h;
   }
@@ -128,7 +134,7 @@ struct hash<unordered_set<lr::Lookahead>> {
       const unordered_set<lr::Lookahead>& lookaheads) const noexcept {
     size_t h = 0;
     for (const lr::Lookahead& lookahead : lookaheads) {
-      h ^= hash<lr::Lookahead>()(lookahead);
+      lr::GeneralizedHashMutation(h, lookahead);
     }
     return h;
   }
