@@ -8,7 +8,7 @@ struct Grammar {
   std::unordered_set<Symbol> terminals;
   std::unordered_set<Symbol> nonterminals;
   std::unordered_set<Symbol> symbols;
-  std::vector<Production> productions;
+  std::vector<Production> productions;  // productions[0] is augmented grammar
   std::unordered_map<Symbol, std::vector<const Production*>>
       productions_derived_from;
   Symbol start_symbol;

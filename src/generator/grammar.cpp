@@ -8,7 +8,6 @@ namespace lr {
 
 std::unordered_set<Item> Grammar::GetClosure(
     const std::unordered_set<Item>& kernel_items) const {
-  std::unordered_set<Item> closure = kernel_items;
   std::unordered_map<ItemNoLookahead, std::unordered_set<Lookahead>>
       lookaheads_by_item;
   std::queue<Item> to_process;
@@ -23,50 +22,51 @@ std::unordered_set<Item> Grammar::GetClosure(
     if (curr_item.dot_position >= curr_item.production->rhs.size()) {
       continue;
     }
-    Symbol nonterm = curr_item.production->rhs[curr_item.dot_position];
+    const Symbol& nonterm = curr_item.production->rhs[curr_item.dot_position];
     if (nonterm.is_terminal) {
       continue;
     }
 
-    std::unordered_set<Lookahead> possible_lookaheads =
-        first.first_set_by_suffix.at(
-            {curr_item.production, curr_item.dot_position + 1});
-    possible_lookaheads =
-        LookaheadSetsConcat(possible_lookaheads, curr_item.lookaheads);
+    ItemNoLookahead production_suffix{curr_item.production,
+                                      curr_item.dot_position + 1};
+    // For items [ A -> α • B β | w] returns FIRST(β) w
+    std::unordered_set<Lookahead> possible_lookaheads = LookaheadSetsConcat(
+        first.first_set_by_suffix.at(production_suffix), curr_item.lookaheads);
 
     for (const Production* prod : productions_derived_from.at(nonterm)) {
       Item new_item{prod, 0, possible_lookaheads};
       ItemNoLookahead unique_item{prod, 0};
       if (lookaheads_by_item.contains(unique_item)) {
-        Item same_item_in_closure{prod, 0, lookaheads_by_item[unique_item]};
         for (const Lookahead& existing_lookahead :
-             same_item_in_closure.lookaheads) {
+             lookaheads_by_item[unique_item]) {
           new_item.lookaheads.erase(existing_lookahead);
         }  // Finding actually new lookaheads
         if (new_item.lookaheads.empty()) {
           continue;
         }
-        closure.erase(same_item_in_closure);
-        same_item_in_closure.lookaheads.insert(new_item.lookaheads.begin(),
+        lookaheads_by_item[unique_item].insert(new_item.lookaheads.begin(),
                                                new_item.lookaheads.end());
-        lookaheads_by_item[unique_item] = same_item_in_closure.lookaheads;
-        closure.insert(same_item_in_closure);
         to_process.push(new_item);
       } else {
-        closure.insert(new_item);
         lookaheads_by_item[unique_item] = new_item.lookaheads;
         to_process.push(new_item);
       }
     }
   }
 
+  std::unordered_set<Item> closure;
+  closure.reserve(lookaheads_by_item.size());
+  for (const auto& [item, lookaheads] : lookaheads_by_item) {
+    closure.insert({item.production, item.dot_position, lookaheads});
+  }
+
   return closure;
 }
 
 void Grammar::AugmentStartSymbol() {
-  std::unordered_set<std::size_t> apostrophes_taken;
+  std::size_t max_apostrophes;
   auto detect_conflicting_start_symbol = [](const Symbol& sym) {
-    if (sym.name[0] != 'S') {
+    if (sym.name.empty() || sym.name[0] != 'S') {
       return false;
     }
     for (std::size_t i = 1; i < sym.name.size(); ++i) {
@@ -78,15 +78,11 @@ void Grammar::AugmentStartSymbol() {
   };
   for (const Symbol& sym : symbols) {
     if (detect_conflicting_start_symbol(sym)) {
-      apostrophes_taken.insert(sym.name.size() - 1);
+      max_apostrophes = std::max(sym.name.size() - 1, max_apostrophes);
     }
   }
-  std::size_t apostrophe_new_start = 1;
-  for (std::size_t apostrophe_count : apostrophes_taken) {
-    apostrophe_new_start = std::max(apostrophe_count + 1, apostrophe_new_start);
-  }
   Symbol new_start{"S", false};
-  new_start.name.append(apostrophe_new_start, '\'');
+  new_start.name.append(max_apostrophes + 1, '\'');
   nonterminals.insert(new_start);
   symbols.insert(new_start);
   productions[0] = Production{new_start, {start_symbol}, 0};
@@ -112,8 +108,11 @@ Grammar::Grammar(const std::vector<Production>& prods,
   start_symbol = prods[0].lhs;
   start_symbol.is_terminal = false;
 
-  productions.push_back(Production{
-      {"placeholder"}, {}, 0});  // Placeholder for augmented start symbol
+  productions.push_back(
+      Production{{"placeholder"},
+                 {},
+                 0});  // Placeholder for AugmentStartSymbol() production
+
   for (const Production& prod : prods) {
     Production to_add = prod;
     to_add.index = productions.size();
@@ -127,7 +126,7 @@ Grammar::Grammar(const std::vector<Production>& prods,
       }
     }
     productions.push_back(to_add);
-  }
+  }  // Makes raw productions ready for usage in context of the entire grammar
 
   AugmentStartSymbol();
 
