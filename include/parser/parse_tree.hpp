@@ -8,7 +8,7 @@ struct ParseTree {
   struct Node {
     Symbol sym;
     Node* parent = nullptr;
-    std::vector<Node*> children;
+    std::vector<Node*> children = {};
 
     ~Node();
   };

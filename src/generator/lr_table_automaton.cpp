@@ -65,8 +65,8 @@ void LRTable::FillTables(const LRAutomaton& automaton) {
 }
 
 LRTable::LRTable(const LRAutomaton& automaton)
-    : lookahead_size(automaton.grammar.lookahead_size),
-      productions(automaton.grammar.productions) {
+    : productions(automaton.grammar.productions),
+      lookahead_size(automaton.grammar.lookahead_size) {
   const Grammar& grammar = automaton.grammar;
   for (const Symbol& term : grammar.terminals) {
     std::size_t terminal_code = terminal_encoding.size() + 1;

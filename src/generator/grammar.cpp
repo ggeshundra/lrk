@@ -92,8 +92,8 @@ void Grammar::AugmentStartSymbol() {
 Grammar::Grammar(const std::vector<Production>& prods,
                  std::size_t lookahead_size)
     : start_symbol("placeholder"),
-      lookahead_size(lookahead_size),
-      first(lookahead_size) {
+      first(lookahead_size),
+      lookahead_size(lookahead_size) {
   if (prods.empty()) {
     throw std::invalid_argument("Production list cannot be empty");
   }
