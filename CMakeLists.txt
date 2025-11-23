@@ -12,9 +12,10 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
 if (CMAKE_BUILD_TYPE MATCHES "Debug")
   set(SANITIZERS "-fsanitize=address,undefined")
+  set(WARNINGS "-Wall; -Wextra; -Wpedantic; -Werror")
 
-  add_compile_options(${SANITIZERS}; -g)
-  add_link_options(${SANITIZERS}; -g)
+  add_compile_options(${SANITIZERS}; -g; ${WARNINGS} )
+  add_link_options(${SANITIZERS}; -g; ${WARNINGS})
 endif()
 
 

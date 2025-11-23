@@ -55,6 +55,8 @@ std::ostream& operator<<(std::ostream& out, const LRTable& table) {
         case LRTable::ActionType::Shift:
           out << "s" << cell.action_number;
           break;
+        case LRTable::ActionType::Error:
+          break;
       }
       out << " | ";
     }
