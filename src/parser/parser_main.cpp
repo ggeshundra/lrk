@@ -65,7 +65,7 @@ int main(int argc, char* argv[]) {
     std::string in_path = options_parsed["in"].as<std::string>();
     std::string out_path = options_parsed["out"].as<std::string>();
     Parse(in_path, out_path);
-  } catch (std::exception& e) {
+  } catch (const std::exception& e) {
     std::cerr << e.what() << "\n";
     return 1;
   }

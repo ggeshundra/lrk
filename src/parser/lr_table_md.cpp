@@ -10,7 +10,7 @@ LRTable::LRTable(std::istream& in)
         std::getline(in, line);
         std::istringstream line_stream(line);
         std::string buffer;
-        line_stream >> buffer >> buffer >> buffer >> buffer;
+        line_stream >> buffer >> buffer >> buffer >> buffer;  // # k = SIZE
         return std::stoul(buffer);
       }()) {
   enum class ParseStage { Term, Nonterm, Prod, Action, Goto };
@@ -40,13 +40,13 @@ LRTable::LRTable(std::istream& in)
       if (line == "## ACTION") {
         curr_stage = ParseStage::Action;
         action_columns = FindActionColumnsAmount();
-        std::getline(in, line), std::getline(in, line);
+        std::getline(in, line), std::getline(in, line);  // header
         continue;
       }
       if (line == "## GOTO") {
         curr_stage = ParseStage::Goto;
         goto_columns = nonterminal_encoding.size();
-        std::getline(in, line), std::getline(in, line);
+        std::getline(in, line), std::getline(in, line);  // header
         curr_row = -1;
         continue;
       }
@@ -54,11 +54,11 @@ LRTable::LRTable(std::istream& in)
         ++curr_row;
       }
       std::istringstream line_stream(line);
-      std::string part;
+      std::string buffer;
       switch (curr_stage) {
         case ParseStage::Term: {
-          while (line_stream >> part) {
-            Symbol term{part, true};
+          while (line_stream >> buffer) {
+            Symbol term{buffer, true};
             term.name = term.GetNameWithoutEscaping();
             std::size_t terminal_code = terminal_encoding.size() + 1;
             terminal_encoding.insert({term, terminal_code});
@@ -66,8 +66,8 @@ LRTable::LRTable(std::istream& in)
           }
         } break;
         case ParseStage::Nonterm: {
-          while (line_stream >> part) {
-            Symbol nonterm{part, false};
+          while (line_stream >> buffer) {
+            Symbol nonterm{buffer, false};
             nonterm.name = nonterm.GetNameWithoutEscaping();
             std::size_t nonterminal_code = nonterminal_encoding.size();
             nonterminal_encoding.insert({nonterm, nonterminal_code});
@@ -77,65 +77,59 @@ LRTable::LRTable(std::istream& in)
         case ParseStage::Prod: {
           Symbol lhs{"placeholder"};
           std::vector<lr::Symbol> rhs;
-          line_stream >> part;
-          while (line_stream >> part) {
-            Symbol prod_sym{part, true};
+          line_stream >> buffer;  // [
+          while (line_stream >> buffer) {
+            Symbol prod_sym{buffer, true};
             prod_sym.name = prod_sym.GetNameWithoutEscaping();
             prod_sym.is_terminal = terminal_encoding.contains(prod_sym);
             if (lhs.name == "placeholder") {
               lhs = prod_sym;
-              line_stream >> part;
+              line_stream >> buffer;  // ->
             } else {
               rhs.push_back(prod_sym);
             }
           }
-          rhs.pop_back();
+          rhs.pop_back();  // ]
           Production to_add{lhs, rhs, productions.size()};
           productions.push_back(to_add);
         } break;
         case ParseStage::Action: {
           action_table.push_back(
               std::vector<LRTable::ActionCell>(action_columns));
-          line_stream >> part >> part >> part;
-          for (std::size_t curr_column = 0; line_stream >> part;
+          line_stream >> buffer >> buffer >> buffer;  // | state |
+          for (std::size_t curr_column = 0; line_stream >> buffer;
                ++curr_column) {
-            if (part == "|") {
+            if (buffer == "|") {
               continue;
             }
-            if (part == "acc") {
+            if (buffer == "acc") {
               action_table[curr_row][curr_column].action_type =
                   LRTable::ActionType::Accept;
             } else {
-              if (part[0] == 's') {
+              if (buffer[0] == 's') {
                 action_table[curr_row][curr_column].action_type =
                     LRTable::ActionType::Shift;
               } else {
                 action_table[curr_row][curr_column].action_type =
                     LRTable::ActionType::Reduce;
               }
-              std::string action_number_string;
-              for (std::uint8_t c : part) {
-                if (!isdigit(c)) {
-                  continue;
-                }
-                action_number_string += c;
-              }
+              buffer.erase(buffer.begin());
               action_table[curr_row][curr_column].action_number =
-                  std::stoul(action_number_string);
+                  std::stoul(buffer);
             }
-            line_stream >> part;
+            line_stream >> buffer;  // |
           }
         } break;
         case ParseStage::Goto: {
           goto_table.push_back(std::vector<LRTable::GotoCell>(goto_columns));
-          line_stream >> part >> part >> part;
-          for (std::size_t curr_column = 0; line_stream >> part;
+          line_stream >> buffer >> buffer >> buffer;  // | state |
+          for (std::size_t curr_column = 0; line_stream >> buffer;
                ++curr_column) {
-            if (part == "|") {
+            if (buffer == "|") {
               continue;
             }
-            goto_table[curr_row][curr_column].goto_state = std::stoul(part);
-            line_stream >> part;
+            goto_table[curr_row][curr_column].goto_state = std::stoul(buffer);
+            line_stream >> buffer;  // |
           }
         } break;
       }

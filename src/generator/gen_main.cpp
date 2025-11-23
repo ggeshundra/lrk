@@ -32,8 +32,9 @@ void HelpPage() {
 }
 
 void ThrowProductionPresentationException(const std::string& line) {
-  throw std::invalid_argument("Production presentation error in line " + line +
-                              "\nFormat of valid grammar productions is "
+  throw std::invalid_argument("Production presentation error in line \'" +
+                              line +
+                              "\'\nFormat of valid grammar productions is "
                               "specified in the README.md\nExample of a valid "
                               "production declaration:\n S -> a | b S | ε");
 }
@@ -60,9 +61,19 @@ std::vector<lr::Production> ParseProductions(const std::string& in_path) {
     lr::Symbol lhs{"placeholder"};
     std::string arrow;
     // Left to right evaluation
-    if (!(line_stream >> lhs.name) || !(line_stream >> arrow) ||
-        arrow != "->") {
+    if (!(line_stream >> lhs.name)) {
       ThrowProductionPresentationException(line);
+    }
+    if (lhs.name == "|") {
+      if (productions.empty()) {
+        ThrowProductionPresentationException(line);
+      }
+      lhs = productions.back().lhs;
+    } else {
+      std::string arrow;
+      if (!(line_stream >> arrow) || arrow != "->") {
+        ThrowProductionPresentationException(line);
+      }
     }
 
     std::vector<lr::Symbol> rhs;
@@ -136,7 +147,7 @@ int main(int argc, char* argv[]) {
     std::string out_table = options_parsed["out-table"].as<std::string>();
 
     return Generate(lookahead_size, in_path, out_automaton, out_table);
-  } catch (std::exception& e) {
+  } catch (const std::exception& e) {
     std::cerr << "ERROR: " << e.what() << "\n";
     return 1;
   } catch (...) {
