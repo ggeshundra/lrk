@@ -13,7 +13,10 @@ ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
   std::size_t actual_read_size = std::max(1ul, table.lookahead_size);
   std::size_t left_border = 0;
   std::size_t right_border = 0;
-  std::size_t translation_left_border = 1 + symbols[0].whitespaces_before;
+  std::size_t translation_left_border = 1;
+  if (!symbols.empty()) {
+    translation_left_border += symbols[0].whitespaces_before;
+  }
   Lookahead lookahead{actual_read_size};
   ParseTree parse_tree;
   for (; right_border < symbols.size() && right_border < actual_read_size;
@@ -35,7 +38,9 @@ ParseTree LRParser::Parse(const std::vector<Tokenizer::Token>& symbols) const {
       lookahead.symbols.pop_front();
       ++left_border;
       ++right_border;
-      translation_left_border += symbols[left_border].whitespaces_before;
+      if (left_border < symbols.size()) {
+        translation_left_border += symbols[left_border].whitespaces_before;
+      }
     }
 
     std::size_t action_column = table.GetActionColumn(lookahead);
