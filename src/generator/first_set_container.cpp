@@ -49,16 +49,6 @@ void FirstSetContainer::InitializeBySuffix(
   }
 }
 
-std::unordered_set<Lookahead> FirstSetContainer::GetFirstSet(
-    const Lookahead& lookahead) const {
-  std::unordered_set<Lookahead> result_first_set = {{lookahead.lookahead_size}};
-  for (const Symbol& sym : lookahead.symbols) {
-    result_first_set =
-        LookaheadSetsConcat(result_first_set, first_set_by_symbol.at(sym));
-  }
-  return result_first_set;
-}
-
 void FirstSetContainer::Initialize(
     const std::unordered_set<Symbol>& terminals,
     const std::unordered_set<Symbol>& nonterminals,
