@@ -11,12 +11,18 @@ namespace lr {
     // lookahead sequence, if all the inserted symbols are terminals. If
     // nonterminals are inserted, then the struct may only be used in order to get
     // first sets from the FirstSetContainer class
-    struct Lookahead {
+    class Lookahead {
         std::deque<Symbol> symbols; // To insert Symbols in front for parsing
-        const std::size_t lookahead_size;
+        std::size_t lookahead_size;
         bool only_terminals = true;
 
+      public:
         bool operator==(const Lookahead &other) const;
+
+        std::size_t GetLookaheadSize() const;
+
+        const std::deque<Symbol> &GetSymbols() const;
+        std::deque<Symbol> &GetSymbols();
 
         // Inserts a single Symbol. If the Symbol is terminal and prior to that only terminals were
         // inserted, then the size doesn't exceed the lookahead_size. Returns true or false whether
@@ -60,9 +66,10 @@ namespace std {
 
     template <> struct hash<lr::Lookahead> {
         size_t operator()(const lr::Lookahead &lookahead) const noexcept {
-            size_t seed = hash<size_t>()(lookahead.lookahead_size);
+            size_t seed = hash<size_t>()(lookahead.GetLookaheadSize());
 
-            for (const lr::Symbol &sym : lookahead.symbols) {
+            const std::deque<lr::Symbol> &symbols = lookahead.GetSymbols();
+            for (const lr::Symbol &sym : symbols) {
                 lr::GeneralizedHashMutation(seed, sym);
             }
 

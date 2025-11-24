@@ -27,7 +27,9 @@ namespace lr {
     std::size_t LRTable::GetActionColumn(const Lookahead &lookahead) const {
         std::size_t column = 0;
         std::size_t power  = 1;
-        for (const Symbol &sym : lookahead.symbols) {
+
+        const std::deque<Symbol> &symbols = lookahead.GetSymbols();
+        for (const Symbol &sym : symbols) {
             column += terminal_encoding.at(sym) * power;
             power *= terminal_encoding.size();
         }
@@ -41,7 +43,7 @@ namespace lr {
             std::size_t digit = --column % base + 1;
             column /= base;
             const Symbol &sym = terminal_decoding.at(digit);
-            out.symbols.push_back(sym);
+            out.GetSymbols().push_back(sym);
         }
         return out;
     }

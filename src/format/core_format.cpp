@@ -8,13 +8,13 @@ namespace lr {
     }
 
     std::ostream &operator<<(std::ostream &out, const Lookahead &lookahead) {
-        for (std::size_t i = 0; i < lookahead.lookahead_size; ++i) {
-            if (i < lookahead.symbols.size()) {
-                out << lookahead.symbols[i];
+        for (std::size_t i = 0; i < lookahead.GetLookaheadSize(); ++i) {
+            if (i < lookahead.GetSymbols().size()) {
+                out << lookahead.GetSymbols()[i];
             } else {
                 out << "$";
             }
-            if (i + 1 != lookahead.lookahead_size) {
+            if (i + 1 != lookahead.GetLookaheadSize()) {
                 out << " ";
             }
         }
@@ -46,7 +46,7 @@ namespace lr {
         if (item.dot_position == rhs.size()) {
             out << "• ";
         }
-        if (!item.lookaheads.empty() && item.lookaheads.begin()->lookahead_size != 0) {
+        if (!item.lookaheads.empty() && item.lookaheads.begin()->GetLookaheadSize() != 0) {
             out << "\\| ";
             std::size_t idx = 0;
             for (const Lookahead &lookahead : item.lookaheads) {

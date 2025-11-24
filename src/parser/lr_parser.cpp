@@ -20,7 +20,7 @@ namespace lr {
         }
         Lookahead lookahead{actual_read_size};
         for (; right_border < symbols.size() && right_border < actual_read_size; ++right_border) {
-            lookahead.symbols.push_back(symbols[right_border].sym);
+            lookahead.GetSymbols().push_back(symbols[right_border].sym);
         }
 
         ParseTree parse_tree;
@@ -28,13 +28,13 @@ namespace lr {
         while (true) {
             if (should_read) {
                 if (right_border < symbols.size()) {
-                    lookahead.symbols.push_back(symbols[right_border].sym);
+                    lookahead.GetSymbols().push_back(symbols[right_border].sym);
                 }
-                if (lookahead.symbols.empty()) {
+                if (lookahead.GetSymbols().empty()) {
                     throw std::runtime_error{"Parse error - missing tokens at the end of the line"};
                 }
                 translation_left_border += symbols[left_border].sym.GetUTF8StringLength();
-                lookahead.symbols.pop_front();
+                lookahead.GetSymbols().pop_front();
                 ++left_border;
                 ++right_border;
                 if (left_border < symbols.size()) {
@@ -72,11 +72,11 @@ namespace lr {
                 should_read = false;
             } break;
             case LRTable::ActionType::Shift: {
-                if (lookahead.symbols.empty()) {
+                if (lookahead.GetSymbols().empty()) {
                     throw std::runtime_error{"Parse error - missing tokens at the end of the line"};
                 }
                 std::size_t shift_state      = action_cell.action_number;
-                const Symbol &reading_symbol = lookahead.symbols.front();
+                const Symbol &reading_symbol = lookahead.GetSymbols().front();
                 stack.push({reading_symbol, shift_state});
                 parse_tree.PushTerminal(reading_symbol);
                 should_read = true;
