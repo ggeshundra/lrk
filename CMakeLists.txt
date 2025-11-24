@@ -10,6 +10,20 @@ include_directories(${CMAKE_SOURCE_DIR}/include/core
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
+include(FetchContent)
+
+message("Downloading the required external libraries...")
+
+FetchContent_Declare(
+  cxxopts
+  GIT_REPOSITORY https://github.com/jarro2783/cxxopts.git
+  GIT_TAG        v3.3.1
+)
+
+FetchContent_MakeAvailable(cxxopts)
+
+message(Success!)
+
 if (CMAKE_BUILD_TYPE MATCHES "Debug")
   set(SANITIZERS -fsanitize=address,undefined)
   set(WARNINGS -Wall -Wextra -Wpedantic -Werror)
@@ -17,7 +31,6 @@ if (CMAKE_BUILD_TYPE MATCHES "Debug")
   add_compile_options(${SANITIZERS} -g ${WARNINGS} )
   add_link_options(${SANITIZERS} -g)
 endif()
-
 
 add_executable(lrgen
   src/core/symbol.cpp
@@ -46,3 +59,6 @@ add_executable(lr
   src/format/parse_tree_format.cpp
   src/parser/parser_main.cpp
 )
+
+target_link_libraries(lrgen PRIVATE cxxopts)
+target_link_libraries(lr PRIVATE cxxopts)
