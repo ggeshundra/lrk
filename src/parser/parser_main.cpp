@@ -7,11 +7,16 @@
 auto ParseArguments(int argc, char **argv) {
     cxxopts::Options options("LR", "LR Parser");
     options.add_options()(
-        "in", "Path to input file with generated LR table in md format", cxxopts::value<std::string>()
+        "in",
+        "Path to input file with generated LR table in md format",
+        cxxopts::value<std::string>()
     )(
-        "out", "Path to output file with parse tree in dot format", cxxopts::value<std::string>()->default_value("parse-tree.dot")
+        "out",
+        "Path to output file with parse tree in dot format",
+        cxxopts::value<std::string>()->default_value("parse-tree.dot")
     )(
-        "h,help", "Print help page"
+        "h,help",
+        "Print help page"
     );
     return options.parse(argc, argv);
 }
@@ -61,7 +66,6 @@ int Parse(const std::string &in_path, const std::string &out_path) {
 //    'parse-tree.dot'
 //  -h --help
 //    Print help page
-
 int main(int argc, char *argv[]) {
     try {
         auto options_parsed = ParseArguments(argc, argv);
