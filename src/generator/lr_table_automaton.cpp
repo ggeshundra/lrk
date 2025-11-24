@@ -3,7 +3,7 @@
 
 namespace lr {
 
-    void LRTable::FillReduceAction(
+    void LRTable::AutomatonFillReduceAction(
         std::size_t row,
         const Item &item
     ) {
@@ -27,7 +27,7 @@ namespace lr {
         }
     }
 
-    void LRTable::FillShiftAction(
+    void LRTable::AutomatonFillShiftAction(
         std::size_t row,
         const Item &item,
         const FirstSetContainer &first,
@@ -78,14 +78,14 @@ namespace lr {
 
                 // REDUCE
                 if (item.dot_position == prod->GetRHS().size()) {
-                    FillReduceAction(row, item);
+                    AutomatonFillReduceAction(row, item);
                     continue;
                 }
 
                 const Symbol &sym = prod->GetRHS()[item.dot_position];
                 // SHIFT
                 if (sym.IsTerminal()) {
-                    FillShiftAction(row, item, first, curr_state.transitions.at(sym));
+                    AutomatonFillShiftAction(row, item, first, curr_state.transitions.at(sym));
                 }
                 // GOTO
                 else {

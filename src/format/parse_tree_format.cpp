@@ -9,8 +9,8 @@ namespace lr {
         std::size_t nodes = 0;
         std::unordered_set<std::size_t> terminal_nodes_idx;
 
-        out << "digraph ParseTree {\n  node [shape=rectangle, style=filled, "
-               "fillcolor=khaki1]\n";
+        out << "digraph ParseTree {\n"
+               "  node [shape=rectangle, style=filled, fillcolor=khaki1]\n";
 
         struct QueueObject {
             std::size_t idx;
@@ -25,6 +25,7 @@ namespace lr {
         while (!process_queue.empty()) {
             QueueObject curr = process_queue.front();
             process_queue.pop();
+
             for (ParseTree::Node *child : curr.node->children) {
                 process_queue.push({nodes, child});
                 out << "  " << nodes++ << " [label=\"" << child->sym << "\"";

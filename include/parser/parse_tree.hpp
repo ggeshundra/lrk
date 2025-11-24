@@ -4,17 +4,28 @@
 
 namespace lr {
 
-    struct ParseTree {
+    class ParseTree {
         struct Node {
             Symbol sym;
-            Node *parent                 = nullptr;
-            std::vector<Node *> children = {};
+            Node *parent = nullptr;
+            std::vector<Node *> children;
+
+            Node(const Symbol &sym);
+
+            Node(const Node &other) = delete;
+
+            Node(Node &&other) = default;
+
+            Node &operator=(const Node &other) = delete;
+
+            Node &operator=(Node &&other) = default;
 
             ~Node();
         };
 
         std::vector<Node *> top_level_nodes;
 
+      public:
         // Applies a production to the rightmost top level nodes. The sequence of
         // applied productions is expected to be a correct rightmost derivation
         void ApplyProduction(const Production &prod);

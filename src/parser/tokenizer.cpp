@@ -13,8 +13,12 @@ namespace lr {
     std::vector<Tokenizer::Token> Tokenizer::Tokenize(const std::string &input) const {
         TrieNode *curr_node = trie_root;
         std::vector<Token> result;
-        std::invalid_argument exception{
-            "Invalid string \'" + input + "\' - cannot be greedy tokenized into given terminals"
+        auto throw_specific_exception = [&input]() {
+            throw std::invalid_argument{
+                "Invalid string \'" +
+                input +
+                "\' - cannot be greedy tokenized into given terminals"
+            };
         };
         std::size_t whitespace_counter = 0;
 
@@ -23,40 +27,51 @@ namespace lr {
                 return;
             }
             if (curr_node->end_of_symbol == nullptr) {
-                throw exception;
+                throw_specific_exception();
             }
-            result.push_back({*curr_node->end_of_symbol, whitespace_counter});
+
+            result.push_back(
+                {*curr_node->end_of_symbol,
+                 whitespace_counter}
+            );
             whitespace_counter = 0;
             curr_node          = trie_root;
         };
-        for (std::uint8_t c : input) {
-            if (c == ' ') {
+
+        for (std::uint8_t character : input) {
+            if (character == ' ') {
                 safe_pushback();
                 ++whitespace_counter;
                 continue;
             }
-            if (!curr_node->children.contains(c)) {
+
+            if (!curr_node->children.contains(character)) {
                 safe_pushback();
-                if (!curr_node->children.contains(c)) {
-                    throw exception; // None of the terminals begin with c
+                if (!curr_node->children.contains(character)) {
+                    throw_specific_exception(); // None of the terminals begin with character
                 }
             }
-            curr_node = curr_node->children[c];
+
+            curr_node = curr_node->children[character];
         }
         safe_pushback();
+
         return result;
     }
 
-    Tokenizer::Tokenizer(const std::unordered_set<Symbol> &terminals) : trie_root(new TrieNode) {
+    Tokenizer::Tokenizer(const std::unordered_set<Symbol> &terminals) :
+        trie_root(new TrieNode) {
         for (const Symbol &term : terminals) {
             TrieNode *curr_node = trie_root;
-            std::string name    = term.GetName();
-            for (std::uint8_t c : name) {
-                if (!curr_node->children.contains(c)) {
-                    curr_node->children[c] = new TrieNode;
+
+            std::string name = term.GetName();
+            for (std::uint8_t character : name) {
+                if (!curr_node->children.contains(character)) {
+                    curr_node->children[character] = new TrieNode;
                 }
-                curr_node = curr_node->children[c];
+                curr_node = curr_node->children[character];
             }
+
             curr_node->end_of_symbol = &term;
         }
     }

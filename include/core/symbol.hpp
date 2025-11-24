@@ -35,9 +35,6 @@ namespace lr {
         // Get an escaped name of the Symbol for safe output in md and dot formats
         std::string GetNameWithEscaping() const;
 
-        // Get a deescaped name of the Symbol for safe input from md format
-        std::string GetNameWithoutEscaping() const;
-
         // Returns an amount of UTF-8 code points in the name
         std::size_t GetUTF8StringLength() const;
 
@@ -46,6 +43,9 @@ namespace lr {
             bool is_terminal = true
         );
     };
+
+    // Get a deescaped name of the Symbol for safe input from md format
+    std::string GetNameWithoutEscaping(const std::string &name);
 
     // https://stackoverflow.com/questions/20511347/a-good-hash-function-for-a-vector
     template <typename T>

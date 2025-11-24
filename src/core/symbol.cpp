@@ -32,7 +32,7 @@ namespace lr {
         return result;
     }
 
-    std::string Symbol::GetNameWithoutEscaping() const {
+    std::string GetNameWithoutEscaping(const std::string &name) {
         std::string result;
         bool prev_backslash = false;
         for (char character : name) { // Safe, since ASCII bytes are < 0x80,

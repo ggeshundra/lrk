@@ -53,12 +53,14 @@ namespace lr {
         // terminals. Is used in LR. 0 is $^k
         Lookahead GetActionLookahead(std::size_t column) const;
 
-        void FillReduceAction(
+        // LRGen exclusive
+        void AutomatonFillReduceAction(
             std::size_t row,
             const Item &item
         );
 
-        void FillShiftAction(
+        // LRGen exclusive
+        void AutomatonFillShiftAction(
             std::size_t row,
             const Item &item,
             const FirstSetContainer &first,
@@ -67,6 +69,27 @@ namespace lr {
 
         // LRGen exclusive
         void FillTables(const LRAutomaton &automaton);
+
+        // LR exclusive
+        void MDFillTerminals(std::istringstream &line_stream);
+
+        // LR exclusive
+        void MDFillNonterminals(std::istringstream &line_stream);
+
+        // LR exclusive
+        void MDFillProduction(std::istringstream &line_stream);
+
+        // LR exclusive
+        void MDFillAction(
+            std::istringstream &line_stream,
+            std::size_t action_columns
+        );
+
+        // LR exclusive
+        void MDFillGoto(
+            std::istringstream &line_stream,
+            std::size_t goto_columns
+        );
 
       public:
         friend std::ostream &operator<<(std::ostream &out, const LRTable &table);
