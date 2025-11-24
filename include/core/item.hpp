@@ -4,51 +4,51 @@
 
 namespace lr {
 
-struct Item {
-  const Production* production;
-  std::size_t dot_position;
-  std::unordered_set<Lookahead> lookaheads;
+    struct Item {
+        const Production *production;
+        std::size_t dot_position;
+        std::unordered_set<Lookahead> lookaheads;
 
-  bool operator==(const Item& other) const;
-};
+        bool operator==(const Item &other) const;
+    };
 
-struct ItemNoLookahead {
-  const Production* production;
-  std::size_t dot_position;
+    struct ItemNoLookahead {
+        const Production *production;
+        std::size_t dot_position;
 
-  bool operator==(const ItemNoLookahead& other) const;
-};
+        bool operator==(const ItemNoLookahead &other) const;
+    };
 
-}  // namespace lr
+} // namespace lr
 
 namespace std {
 
-template <>
-struct hash<lr::Item> {
-  size_t operator()(const lr::Item& item) const noexcept {
-    return hash<const lr::Production*>()(item.production) ^
-           hash<size_t>()(item.dot_position) ^
-           hash<unordered_set<lr::Lookahead>>()(item.lookaheads);
-  }
-};
+    template <>
+    struct hash<lr::Item> {
+        size_t operator()(const lr::Item &item) const noexcept {
+            return hash<const lr::Production *>()(item.production) ^
+                   hash<size_t>()(item.dot_position) ^
+                   hash<unordered_set<lr::Lookahead>>()(item.lookaheads);
+        }
+    };
 
-template <>
-struct hash<lr::ItemNoLookahead> {
-  size_t operator()(const lr::ItemNoLookahead& item) const noexcept {
-    return hash<const lr::Production*>()(item.production) ^
-           hash<size_t>()(item.dot_position);
-  }
-};
+    template <>
+    struct hash<lr::ItemNoLookahead> {
+        size_t operator()(const lr::ItemNoLookahead &item) const noexcept {
+            return hash<const lr::Production *>()(item.production) ^
+                   hash<size_t>()(item.dot_position);
+        }
+    };
 
-template <>
-struct hash<unordered_set<lr::Item>> {
-  size_t operator()(const unordered_set<lr::Item>& items) const noexcept {
-    size_t h = 0;
-    for (const lr::Item& item : items) {
-      h ^= hash<lr::Item>()(item);
-    }
-    return h;
-  }
-};
+    template <>
+    struct hash<unordered_set<lr::Item>> {
+        size_t operator()(const unordered_set<lr::Item> &items) const noexcept {
+            size_t h = 0;
+            for (const lr::Item &item : items) {
+                h ^= hash<lr::Item>()(item);
+            }
+            return h;
+        }
+    };
 
-}  // namespace std
+} // namespace std

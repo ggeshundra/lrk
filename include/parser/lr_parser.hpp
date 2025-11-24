@@ -6,17 +6,17 @@
 
 namespace lr {
 
-struct LRParser {
-  struct StackObject {
-    Symbol sym;
-    std::size_t state;
-  };
+    struct LRParser {
+        struct StackObject {
+            Symbol sym;
+            std::size_t state;
+        };
 
-  const LRTable& table;
+        const LRTable &table;
 
-  ParseTree Parse(const std::vector<Tokenizer::Token>& symbols) const;
+        ParseTree Parse(const std::vector<Tokenizer::Token> &symbols) const;
 
-  LRParser(const LRTable& table);
-};
+        LRParser(const LRTable &table);
+    };
 
-}  // namespace lr
+} // namespace lr

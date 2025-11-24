@@ -6,55 +6,53 @@
 
 namespace lr {
 
-bool LRTable::ActionCell::operator==(const ActionCell& other) const {
-  return action_type == other.action_type &&
-         action_number == other.action_number;
-}
+    bool LRTable::ActionCell::operator==(const ActionCell &other) const {
+        return action_type == other.action_type &&
+               action_number == other.action_number;
+    }
 
-bool LRTable::ActionCell::operator!=(const ActionCell& other) const {
-  return !(*this == other);
-}
+    bool LRTable::ActionCell::operator!=(const ActionCell &other) const {
+        return !(*this == other);
+    }
 
-std::size_t LRTable::FindActionColumnsAmount() const {
-  std::size_t columns = 1;
-  std::size_t power = terminal_encoding.size();
-  for (std::size_t i = 0; i < std::max(1ul, lookahead_size); ++i) {
-    columns += power;
-    power *= terminal_encoding.size();
-  }
-  return columns;
-}
+    std::size_t LRTable::FindActionColumnsAmount() const {
+        std::size_t columns = 1;
+        std::size_t power   = terminal_encoding.size();
+        for (std::size_t i = 0; i < std::max(1ul, lookahead_size); ++i) {
+            columns += power;
+            power *= terminal_encoding.size();
+        }
+        return columns;
+    }
 
-std::size_t LRTable::GetActionColumn(const Lookahead& lookahead) const {
-  std::size_t column = 0;
-  std::size_t power = 1;
-  for (const Symbol& sym : lookahead.symbols) {
-    column += terminal_encoding.at(sym) * power;
-    power *= terminal_encoding.size();
-  }
-  return column;
-}
+    std::size_t LRTable::GetActionColumn(const Lookahead &lookahead) const {
+        std::size_t column = 0;
+        std::size_t power  = 1;
+        for (const Symbol &sym : lookahead.symbols) {
+            column += terminal_encoding.at(sym) * power;
+            power *= terminal_encoding.size();
+        }
+        return column;
+    }
 
-Lookahead LRTable::GetActionLookahead(std::size_t column) const {
-  Lookahead out{std::max(1ul, lookahead_size)};
-  std::size_t base =
-      terminal_encoding.size();  // No terminal case is sieved during LRGen
-  while (column > 0) {
-    std::size_t digit = --column % base + 1;
-    column /= base;
-    const Symbol& sym = terminal_decoding.at(digit);
-    out.symbols.push_back(sym);
-  }
-  return out;
-}
+    Lookahead LRTable::GetActionLookahead(std::size_t column) const {
+        Lookahead out{std::max(1ul, lookahead_size)};
+        std::size_t base =
+            terminal_encoding.size(); // No terminal case is sieved during LRGen
+        while (column > 0) {
+            std::size_t digit = --column % base + 1;
+            column /= base;
+            const Symbol &sym = terminal_decoding.at(digit);
+            out.symbols.push_back(sym);
+        }
+        return out;
+    }
 
-void LRTable::UpdateCell(ActionCell& dst, ActionCell src) {
-  if (dst.action_type != ActionType::Error && dst != src) {
-    throw std::invalid_argument("The grammar is not LR-" +
-                                std::to_string(lookahead_size) +
-                                ", there is a conflict in LR table");
-  }
-  dst = src;
-}
+    void LRTable::UpdateCell(ActionCell &dst, ActionCell src) {
+        if (dst.action_type != ActionType::Error && dst != src) {
+            throw std::invalid_argument("The grammar is not LR-" + std::to_string(lookahead_size) + ", there is a conflict in LR table");
+        }
+        dst = src;
+    }
 
-}  // namespace lr
+} // namespace lr

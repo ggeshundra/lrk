@@ -6,6 +6,6 @@
 
 namespace lr {
 
-std::ostream& operator<<(std::ostream& out, const LRTable& table);
+    std::ostream &operator<<(std::ostream &out, const LRTable &table);
 
-}  // namespace lr
+} // namespace lr

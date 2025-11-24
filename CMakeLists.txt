@@ -22,7 +22,15 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(cxxopts)
 
-message(Success!)
+FetchContent_Declare(
+  googletest
+  GIT_REPOSITORY https://github.com/google/googletest
+  GIT_TAG        v1.17.0
+)
+FetchContent_MakeAvailable(googletest)
+
+
+message("Success!")
 
 if (CMAKE_BUILD_TYPE MATCHES "Debug")
   set(SANITIZERS -fsanitize=address,undefined)
@@ -60,5 +68,20 @@ add_executable(lr
   src/parser/parser_main.cpp
 )
 
+# add_executable(lr-tests
+#   src/core/symbol.cpp
+#   src/core/production.cpp
+#   src/core/item.cpp
+#   src/generator/first_set_container.cpp
+  
+#   tests/test_first_set.cpp
+# )
+
 target_link_libraries(lrgen PRIVATE cxxopts)
 target_link_libraries(lr PRIVATE cxxopts)
+
+# target_link_libraries(lr-tests PRIVATE gtest_main)
+
+# enable_testing()
+# include(GoogleTest)
+# gtest_discover_tests(lr-tests)

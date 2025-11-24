@@ -5,6 +5,6 @@
 
 namespace lr {
 
-std::ostream& operator<<(std::ostream& out, const LRAutomaton& automaton);
+    std::ostream &operator<<(std::ostream &out, const LRAutomaton &automaton);
 
-}  // namespace lr
+} // namespace lr
