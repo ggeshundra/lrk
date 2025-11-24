@@ -24,7 +24,8 @@ namespace lr {
 
 namespace std {
 
-    template <> struct hash<lr::Item> {
+    template <>
+    struct hash<lr::Item> {
         size_t operator()(const lr::Item &item) const noexcept {
             return hash<const lr::Production *>()(item.production) ^
                    hash<size_t>()(item.dot_position) ^
@@ -32,20 +33,24 @@ namespace std {
         }
     };
 
-    template <> struct hash<lr::ItemNoLookahead> {
+    template <>
+    struct hash<lr::ItemNoLookahead> {
         size_t operator()(const lr::ItemNoLookahead &item) const noexcept {
             return hash<const lr::Production *>()(item.production) ^
                    hash<size_t>()(item.dot_position);
         }
     };
 
-    template <> struct hash<unordered_set<lr::Item>> {
+    template <>
+    struct hash<unordered_set<lr::Item>> {
         size_t operator()(const unordered_set<lr::Item> &items) const noexcept {
-            size_t h = 0;
+            size_t seed = 0;
+
             for (const lr::Item &item : items) {
-                h ^= hash<lr::Item>()(item);
+                seed ^= hash<lr::Item>()(item);
             }
-            return h;
+
+            return seed;
         }
     };
 

@@ -48,10 +48,11 @@ namespace lr {
         }
         if (!item.lookaheads.empty() && item.lookaheads.begin()->GetLookaheadSize() != 0) {
             out << "\\| ";
-            std::size_t idx = 0;
-            for (const Lookahead &lookahead : item.lookaheads) {
+            std::size_t idx                                 = 0;
+            const std::unordered_set<Lookahead> &lookaheads = item.lookaheads;
+            for (const Lookahead &lookahead : lookaheads) {
                 out << lookahead << " ";
-                if (++idx != item.lookaheads.size()) {
+                if (++idx != lookaheads.size()) {
                     out << "¦ ";
                 }
             }
