@@ -30,7 +30,10 @@ namespace lr {
 
         std::size_t GetLookaheadSize() const;
 
-        Grammar(const std::vector<Production> &prods, std::size_t lookahead_size);
+        Grammar(
+            const std::vector<Production> &prods,
+            std::size_t lookahead_size
+        );
     };
 
 } // namespace lr

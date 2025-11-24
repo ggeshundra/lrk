@@ -18,15 +18,18 @@ namespace lr {
         // Start state is always state 0, accepting state is always state 1
 
         // Evaluates kernel items of all the GOTO functions for all symbols
-        void FillGotoSets(
-            const std::unordered_set<Item> &items,
-            std::unordered_map<Symbol, std::unordered_set<Item>> &goto_set_by_symbol
-        ) const;
+        static void FillGotoSets(
+            const std::unordered_set<Item> &closure,
+            std::unordered_map<
+                Symbol,
+                std::unordered_set<Item>> &goto_set_by_symbol
+        );
 
         void FillCanonicalItems();
 
       public:
         const Grammar &GetGrammar() const;
+
         const std::vector<State> &GetStates() const;
 
         LRAutomaton(const Grammar &grammar);

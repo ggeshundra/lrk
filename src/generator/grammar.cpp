@@ -7,7 +7,8 @@
 namespace lr {
 
     void Grammar::AugmentStartSymbol() {
-        std::size_t max_apostrophes          = 0;
+        std::size_t max_apostrophes = 0;
+
         auto detect_conflicting_start_symbol = [](const Symbol &sym) {
             if (sym.GetName().empty() || sym.GetName()[0] != 'S') {
                 return false;
@@ -21,9 +22,13 @@ namespace lr {
         };
         for (const Symbol &sym : symbols) {
             if (detect_conflicting_start_symbol(sym)) {
-                max_apostrophes = std::max(sym.GetName().size() - 1, max_apostrophes);
+                max_apostrophes = std::max(
+                    sym.GetName().size() - 1,
+                    max_apostrophes
+                );
             }
         }
+
         std::string new_start_name = "S";
         new_start_name.append(max_apostrophes + 1, '\'');
         Symbol new_start{new_start_name, false};
@@ -34,7 +39,9 @@ namespace lr {
     }
 
     std::unordered_set<Item>
-    Grammar::GetClosure(const std::unordered_set<Item> &kernel_items) const {
+    Grammar::GetClosure(
+        const std::unordered_set<Item> &kernel_items
+    ) const {
         std::unordered_map<ItemNoLookahead, std::unordered_set<Lookahead>> lookaheads_by_item;
         std::queue<Item> to_process;
         for (const Item &item : kernel_items) {
@@ -43,17 +50,22 @@ namespace lr {
         }
 
         while (!to_process.empty()) {
-            Item curr_item = to_process.front();
+            Item curr_item         = to_process.front();
+            const Production *prod = curr_item.production;
             to_process.pop();
-            if (curr_item.dot_position >= curr_item.production->GetRHS().size()) {
+
+            if (curr_item.dot_position >= prod->GetRHS().size()) {
                 continue;
             }
-            const Symbol &nonterm = curr_item.production->GetRHS()[curr_item.dot_position];
+            const Symbol &nonterm = prod->GetRHS()[curr_item.dot_position];
             if (nonterm.IsTerminal()) {
                 continue;
             }
 
-            ItemNoLookahead production_suffix{curr_item.production, curr_item.dot_position + 1};
+            ItemNoLookahead production_suffix{
+                curr_item.production,
+                curr_item.dot_position + 1
+            };
             // For items [ A -> α • B β | w] returns FIRST(β) w
             std::unordered_set<Lookahead> possible_lookaheads = LookaheadSetsConcat(
                 first_set_container.FirstOfSuffix(production_suffix),
@@ -63,6 +75,7 @@ namespace lr {
             for (const Production *prod : productions_derived_from.at(nonterm)) {
                 Item new_item{prod, 0, possible_lookaheads};
                 ItemNoLookahead unique_item{prod, 0};
+
                 if (lookaheads_by_item.contains(unique_item)) {
                     for (const Lookahead &existing_lookahead : lookaheads_by_item[unique_item]) {
                         new_item.lookaheads.erase(existing_lookahead);
@@ -70,8 +83,10 @@ namespace lr {
                     if (new_item.lookaheads.empty()) {
                         continue;
                     }
+
                     lookaheads_by_item[unique_item].insert(
-                        new_item.lookaheads.begin(), new_item.lookaheads.end()
+                        new_item.lookaheads.begin(),
+                        new_item.lookaheads.end()
                     );
                     to_process.push(new_item);
                 } else {
@@ -110,7 +125,9 @@ namespace lr {
         return lookahead_size;
     }
 
-    Grammar::Grammar(const std::vector<Production> &prods, std::size_t lookahead_size) :
+    Grammar::Grammar(
+        const std::vector<Production> &prods, std::size_t lookahead_size
+    ) :
         start_symbol("placeholder"),
         first_set_container(lookahead_size),
         lookahead_size(lookahead_size) {
@@ -127,9 +144,11 @@ namespace lr {
         start_symbol = Symbol{prods[0].GetLHS().GetName(), false};
 
         std::vector<Production> to_add;
+
         for (const Production &prod : prods) {
-            Symbol lhs{prod.GetLHS().GetName(), false};
+            Symbol to_add_lhs{prod.GetLHS().GetName(), false};
             std::vector<Symbol> to_add_rhs;
+
             const std::vector<Symbol> &prod_rhs = prod.GetRHS();
             for (const Symbol &sym : prod_rhs) {
                 bool is_terminal = false;
@@ -138,9 +157,11 @@ namespace lr {
                     terminals.insert(sym);
                     symbols.insert(sym);
                 }
+
                 to_add_rhs.push_back(Symbol{sym.GetName(), is_terminal});
             }
-            to_add.push_back(Production{lhs, to_add_rhs, to_add.size() + 1});
+
+            to_add.push_back(Production{to_add_lhs, to_add_rhs, to_add.size() + 1});
         } // Makes raw productions ready for usage in context of the entire grammar
 
         AugmentStartSymbol();
