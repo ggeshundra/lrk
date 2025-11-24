@@ -23,6 +23,8 @@ namespace lr {
       public:
         bool operator==(const Symbol &other) const;
 
+        friend std::ostream &operator<<(std::ostream &out, const Symbol &sym);
+
         // Whether this symbol name is exactly one of epsilon_characters
         bool IsEpsilon() const;
 

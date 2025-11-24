@@ -28,6 +28,8 @@ namespace lr {
         void FillCanonicalItems();
 
       public:
+        friend std::ostream &operator<<(std::ostream &out, const LRAutomaton &automaton);
+
         const Grammar &GetGrammar() const;
 
         const std::vector<State> &GetStates() const;

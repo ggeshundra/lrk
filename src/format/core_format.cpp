@@ -1,4 +1,6 @@
-#include "core_format.hpp"
+#include "item.hpp"
+
+#include <iostream>
 
 namespace lr {
 
@@ -9,8 +11,8 @@ namespace lr {
 
     std::ostream &operator<<(std::ostream &out, const Lookahead &lookahead) {
         for (std::size_t i = 0; i < lookahead.GetLookaheadSize(); ++i) {
-            if (i < lookahead.GetSymbols().size()) {
-                out << lookahead.GetSymbols()[i];
+            if (i < lookahead.symbols.size()) {
+                out << lookahead.symbols[i];
             } else {
                 out << "$";
             }
@@ -22,12 +24,12 @@ namespace lr {
     }
 
     std::ostream &operator<<(std::ostream &out, const Production &prod) {
-        out << "[ " << prod.GetLHS() << " -\\> ";
-        const std::vector<Symbol> &rhs = prod.GetRHS();
-        for (const Symbol &sym : rhs) {
+        out << "[ " << prod.lhs << " -\\> ";
+
+        for (const Symbol &sym : prod.rhs) {
             out << sym << " ";
         }
-        if (rhs.empty()) {
+        if (prod.rhs.empty()) {
             out << "ε ";
         }
         out << "]";

@@ -2,9 +2,9 @@
 #include <iostream>
 #include <sstream>
 
-#include "automata_format.hpp"
 #include "cxxopts.hpp"
-#include "table_format.hpp"
+#include "lr_automaton.hpp"
+#include "lr_table.hpp"
 
 auto ParseArguments(int argc, char **argv) {
     cxxopts::Options options("LRGen", "Generator of LR compiler");

@@ -1,8 +1,6 @@
-#include "table_format.hpp"
+#include "lr_table.hpp"
 
 #include <map>
-
-#include "core_format.hpp"
 
 namespace lr {
 

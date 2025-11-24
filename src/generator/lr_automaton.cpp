@@ -81,7 +81,8 @@ namespace lr {
         return states;
     }
 
-    LRAutomaton::LRAutomaton(const Grammar &grammar) : grammar(grammar) {
+    LRAutomaton::LRAutomaton(const Grammar &grammar) :
+        grammar(grammar) {
         FillCanonicalItems();
     }
 

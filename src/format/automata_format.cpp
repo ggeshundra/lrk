@@ -1,4 +1,7 @@
-#include "automata_format.hpp"
+#include "item.hpp"
+#include "lr_automaton.hpp"
+
+#include <iostream>
 
 namespace lr {
 

@@ -23,6 +23,8 @@ namespace lr {
         // level nodes. Expected to be a part of a correct rightmost derivation
         void PushTerminal(const Symbol &term);
 
+        friend std::ostream &operator<<(std::ostream &out, const ParseTree &parse_tree);
+
         ParseTree() = default;
 
         ParseTree(const ParseTree &other) = delete;

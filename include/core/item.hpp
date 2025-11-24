@@ -10,6 +10,8 @@ namespace lr {
         std::size_t dot_position;
         std::unordered_set<Lookahead> lookaheads;
 
+        friend std::ostream &operator<<(std::ostream &out, const Item &item);
+
         bool operator==(const Item &other) const;
     };
 

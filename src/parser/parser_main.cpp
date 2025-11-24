@@ -2,7 +2,6 @@
 
 #include "cxxopts.hpp"
 #include "lr_parser.hpp"
-#include "parse_tree_format.hpp"
 #include "tokenizer.hpp"
 
 auto ParseArguments(int argc, char **argv) {
@@ -30,10 +29,7 @@ int Parse(const std::string &in_path, const std::string &out_path) {
     std::ifstream in_file{in_path};
     lr::LRTable table{in_file};
     std::cout << "Table parsed successfully\n";
-    std::unordered_set<lr::Symbol> terminals;
-    for (const auto &[sym, _] : table.terminal_encoding) {
-        terminals.insert(sym);
-    }
+    std::unordered_set<lr::Symbol> terminals = table.GetTerminals();
     lr::Tokenizer tokenizer{terminals};
     std::cout << "Tokenizer constructed\n";
     lr::LRParser parser{table};

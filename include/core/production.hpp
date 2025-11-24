@@ -10,13 +10,15 @@ namespace lr {
         std::size_t index;
 
       public:
+        bool operator==(const Production &other) const;
+
+        friend std::ostream &operator<<(std::ostream &out, const Production &prod);
+
         const Symbol &GetLHS() const;
 
         const std::vector<Symbol> &GetRHS() const;
 
         std::size_t GetIndex() const;
-
-        bool operator==(const Production &other) const;
 
         // When rhs is a single Epsilon Symbol, rhs becomes an empty vector
         Production(

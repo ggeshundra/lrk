@@ -7,12 +7,15 @@
 
 namespace lr {
 
-    struct Grammar;
+    class Grammar;
 
-    struct LRAutomaton;
+    class LRAutomaton;
 
-    struct LRTable {
-        enum class ActionType { Shift, Reduce, Accept, Error };
+    class LRTable {
+        enum class ActionType { Shift,
+                                Reduce,
+                                Accept,
+                                Error };
 
         struct ActionCell {
             ActionType action_type    = ActionType::Error;
@@ -50,6 +53,12 @@ namespace lr {
 
         // LRGen exclusive
         void FillTables(const LRAutomaton &automaton);
+
+      public:
+        friend std::ostream &operator<<(std::ostream &out, const LRTable &table);
+        friend class LRParser;
+
+        std::unordered_set<Symbol> GetTerminals() const;
 
         // LRGen exclusive
         LRTable(const LRAutomaton &automaton);

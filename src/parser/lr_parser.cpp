@@ -4,8 +4,6 @@
 #include <sstream>
 #include <stack>
 
-#include "core_format.hpp"
-
 namespace lr {
 
     ParseTree LRParser::Parse(const std::vector<Tokenizer::Token> &symbols) const {

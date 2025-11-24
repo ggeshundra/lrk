@@ -19,6 +19,8 @@ namespace lr {
       public:
         bool operator==(const Lookahead &other) const;
 
+        friend std::ostream &operator<<(std::ostream &out, const Lookahead &lookahead);
+
         std::size_t GetLookaheadSize() const;
 
         const std::deque<Symbol> &GetSymbols() const;
