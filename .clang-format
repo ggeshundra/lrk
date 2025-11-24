@@ -1,0 +1,48 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+---
+Language: Cpp
+ColumnLimit: 0
+
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
+  AcrossEmptyLines: true
+  AcrossComments: true
+  AlignCaseColons: false
+
+AllowShortBlocksOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+
+AllowAllArgumentsOnNextLine: true
+AllowAllParametersOfDeclarationOnNextLine: true
+
+PackConstructorInitializers: CurrentLine
+
+SpaceBeforeCtorInitializerColon: true
+SpaceBeforeInheritanceColon: true
+BreakInheritanceList: AfterComma
+BreakConstructorInitializers: AfterColon
+
+
+SpaceBeforeParens: ControlStatements
+AlignConsecutiveMacros:
+  Enabled: true
+  AcrossComments: true
+  AcrossEmptyLines: true
+AlignAfterOpenBracket: BlockIndent
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 2
+
+BinPackArguments: false
+BinPackParameters: false
+
+
+InsertNewlineAtEOF: true
+
+NamespaceIndentation: All
+SeparateDefinitionBlocks: Leave
+SpaceInEmptyBlock: true

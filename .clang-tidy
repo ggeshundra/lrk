@@ -1,0 +1,21 @@
+Checks: '-*,
+        cppcoreguidelines-*,
+        misc-*,
+        performance-*,
+        readability-*,
+        -modernize-*,
+        -misc-include-cleaner,
+        -misc-non-private-member-variables-in-classes,
+        -performance-enum-size,
+        -readability-implicit-bool-conversion,
+        -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+        -cppcoreguidelines-owning-memory,
+        -readability-magic-numbers,
+        -cppcoreguidelines-avoid-magic-numbers,
+        -misc-const-correctness'
+CheckOptions:
+  - key: readability-identifier-length.MinimumParameterNameLength
+    value: 2
+
+FormatStyle: 'file'
+HeaderFilterRegex: './*'
