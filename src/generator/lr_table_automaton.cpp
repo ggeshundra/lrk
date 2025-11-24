@@ -46,7 +46,7 @@ namespace lr {
                     if (lookahead_size == 0) {
                         shift_first_set.insert({1ul, sym});
                     } else {
-                        shift_first_set = grammar.first.first_set_by_suffix.at(
+                        shift_first_set = grammar.GetFirstSetContainer().first_set_by_suffix.at(
                             {item.production, item.dot_position}
                         );
                         shift_first_set = LookaheadSetsConcat(shift_first_set, item.lookaheads);
@@ -70,24 +70,24 @@ namespace lr {
     }
 
     LRTable::LRTable(const LRAutomaton &automaton) :
-        productions(automaton.GetGrammar().productions),
-        lookahead_size(automaton.GetGrammar().lookahead_size) {
+        productions(automaton.GetGrammar().GetProductions()),
+        lookahead_size(automaton.GetGrammar().GetLookaheadSize()) {
         const Grammar &grammar = automaton.GetGrammar();
         std::size_t rows       = automaton.GetStates().size();
 
-        for (const Symbol &term : grammar.terminals) {
+        for (const Symbol &term : grammar.GetTerminals()) {
             std::size_t terminal_code = terminal_encoding.size() + 1;
             terminal_encoding.insert({term, terminal_code});
             terminal_decoding.insert({terminal_code, term});
         }
-        for (const Symbol &nonterm : grammar.nonterminals) {
+        for (const Symbol &nonterm : grammar.GetNonterminals()) {
             std::size_t nonterminal_code = nonterminal_encoding.size();
             nonterminal_encoding.insert({nonterm, nonterminal_code});
             nonterminal_decoding.insert({nonterminal_code, nonterm});
         }
 
         action_table.resize(rows, std::vector<ActionCell>(FindActionColumnsAmount()));
-        goto_table.resize(rows, std::vector<GotoCell>(grammar.nonterminals.size()));
+        goto_table.resize(rows, std::vector<GotoCell>(grammar.GetNonterminals().size()));
 
         FillTables(automaton);
     }

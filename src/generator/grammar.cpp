@@ -6,8 +6,34 @@
 
 namespace lr {
 
-    std::unordered_set<Item> Grammar::GetClosure(const std::unordered_set<Item> &kernel_items
-    ) const {
+    void Grammar::AugmentStartSymbol() {
+        std::size_t max_apostrophes          = 0;
+        auto detect_conflicting_start_symbol = [](const Symbol &sym) {
+            if (sym.name.empty() || sym.name[0] != 'S') {
+                return false;
+            }
+            for (std::size_t i = 1; i < sym.name.size(); ++i) {
+                if (sym.name[i] != '\'') {
+                    return false;
+                }
+            }
+            return true;
+        };
+        for (const Symbol &sym : symbols) {
+            if (detect_conflicting_start_symbol(sym)) {
+                max_apostrophes = std::max(sym.name.size() - 1, max_apostrophes);
+            }
+        }
+        Symbol new_start{"S", false};
+        new_start.name.append(max_apostrophes + 1, '\'');
+        nonterminals.insert(new_start);
+        symbols.insert(new_start);
+        productions[0] = Production{new_start, {start_symbol}, 0};
+        start_symbol   = new_start;
+    }
+
+    std::unordered_set<Item>
+    Grammar::GetClosure(const std::unordered_set<Item> &kernel_items) const {
         std::unordered_map<ItemNoLookahead, std::unordered_set<Lookahead>> lookaheads_by_item;
         std::queue<Item> to_process;
         for (const Item &item : kernel_items) {
@@ -29,7 +55,7 @@ namespace lr {
             ItemNoLookahead production_suffix{curr_item.production, curr_item.dot_position + 1};
             // For items [ A -> α • B β | w] returns FIRST(β) w
             std::unordered_set<Lookahead> possible_lookaheads = LookaheadSetsConcat(
-                first.first_set_by_suffix.at(production_suffix), curr_item.lookaheads
+                first_set_container.first_set_by_suffix.at(production_suffix), curr_item.lookaheads
             );
 
             for (const Production *prod : productions_derived_from.at(nonterm)) {
@@ -62,35 +88,29 @@ namespace lr {
         return closure;
     }
 
-    void Grammar::AugmentStartSymbol() {
-        std::size_t max_apostrophes          = 0;
-        auto detect_conflicting_start_symbol = [](const Symbol &sym) {
-            if (sym.name.empty() || sym.name[0] != 'S') {
-                return false;
-            }
-            for (std::size_t i = 1; i < sym.name.size(); ++i) {
-                if (sym.name[i] != '\'') {
-                    return false;
-                }
-            }
-            return true;
-        };
-        for (const Symbol &sym : symbols) {
-            if (detect_conflicting_start_symbol(sym)) {
-                max_apostrophes = std::max(sym.name.size() - 1, max_apostrophes);
-            }
-        }
-        Symbol new_start{"S", false};
-        new_start.name.append(max_apostrophes + 1, '\'');
-        nonterminals.insert(new_start);
-        symbols.insert(new_start);
-        productions[0] = Production{new_start, {start_symbol}, 0};
-        start_symbol   = new_start;
+    const std::unordered_set<Symbol> &Grammar::GetTerminals() const {
+        return terminals;
+    }
+
+    const std::unordered_set<Symbol> &Grammar::GetNonterminals() const {
+        return nonterminals;
+    }
+
+    const std::vector<Production> &Grammar::GetProductions() const {
+        return productions;
+    }
+
+    const FirstSetContainer &Grammar::GetFirstSetContainer() const {
+        return first_set_container;
+    }
+
+    std::size_t Grammar::GetLookaheadSize() const {
+        return lookahead_size;
     }
 
     Grammar::Grammar(const std::vector<Production> &prods, std::size_t lookahead_size) :
         start_symbol("placeholder"),
-        first(lookahead_size),
+        first_set_container(lookahead_size),
         lookahead_size(lookahead_size) {
         if (prods.empty()) {
             throw std::invalid_argument("Production list cannot be empty");
@@ -106,7 +126,8 @@ namespace lr {
         start_symbol             = prods[0].lhs;
         start_symbol.is_terminal = false;
 
-        productions.push_back(Production{{"placeholder"}, {}, 0}
+        productions.push_back(
+            Production{{"placeholder"}, {}, 0}
         ); // Placeholder for AugmentStartSymbol() production
 
         for (const Production &prod : prods) {
@@ -130,7 +151,7 @@ namespace lr {
             productions_derived_from[prod.lhs].push_back(&prod);
         }
 
-        first.Initialize(terminals, nonterminals, productions);
+        first_set_container.Initialize(terminals, nonterminals, productions);
     };
 
 } // namespace lr

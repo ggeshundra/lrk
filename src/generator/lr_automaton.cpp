@@ -18,7 +18,7 @@ namespace lr {
     }
 
     void LRAutomaton::FillCanonicalItems() {
-        Item start_item{&grammar.productions[0], 0, {{grammar.lookahead_size}}};
+        Item start_item{&grammar.GetProductions()[0], 0, {{grammar.GetLookaheadSize()}}};
         states.push_back({{start_item}, grammar.GetClosure({start_item})}); // Start state
 
         std::unordered_map<std::unordered_set<Item>, std::size_t> kernel_item_set_to_state_index;
