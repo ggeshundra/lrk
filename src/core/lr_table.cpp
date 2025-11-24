@@ -19,7 +19,7 @@ namespace lr {
         std::size_t columns = 1;
         std::size_t power   = terminal_encoding.size();
 
-        for (std::size_t i = 0; i < std::max(1ul, lookahead_size); ++i) {
+        for (std::size_t i = 0; i < std::max(1UL, lookahead_size); ++i) {
             columns += power;
             power *= terminal_encoding.size();
         }
@@ -41,7 +41,7 @@ namespace lr {
     }
 
     Lookahead LRTable::GetActionLookahead(std::size_t column) const {
-        Lookahead out{std::max(1ul, lookahead_size)};
+        Lookahead out{std::max(1UL, lookahead_size)};
         std::size_t base = terminal_encoding.size(); // The no-terminal-case is sieved during LRGen
 
         while (column > 0) {
@@ -54,10 +54,11 @@ namespace lr {
         return out;
     }
 
-    void LRTable::UpdateCell(ActionCell &dst, ActionCell src) {
+    void LRTable::UpdateCell(ActionCell &dst, ActionCell src) const {
         if (dst.action_type != ActionType::Error && dst != src) {
             throw std::invalid_argument(
-                "The grammar is not LR-" + std::to_string(lookahead_size) +
+                "The grammar is not LR-" +
+                std::to_string(lookahead_size) +
                 ", there is a conflict in LR table"
             );
         }

@@ -3,9 +3,64 @@
 
 namespace lr {
 
+    void LRTable::FillReduceAction(
+        std::size_t row,
+        const Item &item
+    ) {
+        const Production *prod = item.production;
+
+        if (lookahead_size == 0) { // Entire row
+            for (std::size_t column = 0; column < action_table[0].size(); ++column) {
+                UpdateCell(
+                    action_table[row][column],
+                    ActionCell{ActionType::Reduce, prod->GetIndex()}
+                );
+            }
+        } else {
+            for (const Lookahead &lookahead : item.lookaheads) {
+                std::size_t column = GetActionColumn(lookahead);
+                UpdateCell(
+                    action_table[row][column],
+                    ActionCell{ActionType::Reduce, prod->GetIndex()}
+                );
+            }
+        }
+    }
+
+    void LRTable::FillShiftAction(
+        std::size_t row,
+        const Item &item,
+        const FirstSetContainer &first,
+        std::size_t shift_state
+    ) {
+        const Production *prod = item.production;
+        const Symbol &sym      = prod->GetRHS()[item.dot_position];
+        std::unordered_set<Lookahead> shift_first_set;
+
+        if (lookahead_size == 0) {
+            shift_first_set.insert({1UL, sym});
+        } else {
+            shift_first_set = first.FirstOfSuffix(
+                {prod, item.dot_position}
+            );
+            shift_first_set = LookaheadSetsConcat(
+                shift_first_set,
+                item.lookaheads
+            );
+        }
+
+        for (const Lookahead &shift_read : shift_first_set) {
+            std::size_t column = GetActionColumn(shift_read);
+            UpdateCell(
+                action_table[row][column],
+                ActionCell{ActionType::Shift, shift_state}
+            );
+        }
+    }
+
     void LRTable::FillTables(const LRAutomaton &automaton) {
-        const Grammar &grammar = automaton.GetGrammar();
-        const auto &states     = automaton.GetStates();
+        const FirstSetContainer &first = automaton.GetGrammar().GetFirstSetContainer();
+        const auto &states             = automaton.GetStates();
         // ACCEPT
         action_table[1][GetActionColumn({lookahead_size})] = ActionCell{ActionType::Accept};
 
@@ -13,57 +68,29 @@ namespace lr {
         accept_item.dot_position = 1;
 
         for (std::size_t row = 0; row < states.size(); ++row) {
-            const auto &state = states[row];
-            for (const Item &item : state.closure_items) {
+            const auto &curr_state = states[row];
+
+            for (const Item &item : curr_state.closure_items) {
                 if (item == accept_item) {
                     continue;
                 }
+                const Production *prod = item.production;
+
                 // REDUCE
-                if (item.dot_position == item.production->GetRHS().size()) {
-                    if (lookahead_size == 0) {
-                        for (std::size_t column = 0; column < action_table[0].size(); ++column) {
-                            UpdateCell(
-                                action_table[row][column],
-                                ActionCell{ActionType::Reduce, item.production->GetIndex()}
-                            );
-                        }
-                    } else {
-                        for (const Lookahead &lookahead : item.lookaheads) {
-                            std::size_t column = GetActionColumn(lookahead);
-                            UpdateCell(
-                                action_table[row][column],
-                                ActionCell{ActionType::Reduce, item.production->GetIndex()}
-                            );
-                        }
-                    }
+                if (item.dot_position == prod->GetRHS().size()) {
+                    FillReduceAction(row, item);
                     continue;
                 }
 
-                const Symbol &sym = item.production->GetRHS()[item.dot_position];
+                const Symbol &sym = prod->GetRHS()[item.dot_position];
                 // SHIFT
                 if (sym.IsTerminal()) {
-                    std::unordered_set<Lookahead> shift_first_set;
-                    if (lookahead_size == 0) {
-                        shift_first_set.insert({1ul, sym});
-                    } else {
-                        shift_first_set = grammar.GetFirstSetContainer().FirstOfSuffix(
-                            {item.production, item.dot_position}
-                        );
-                        shift_first_set = LookaheadSetsConcat(shift_first_set, item.lookaheads);
-                    }
-
-                    for (const Lookahead &shift_read : shift_first_set) {
-                        std::size_t column = GetActionColumn(shift_read);
-                        UpdateCell(
-                            action_table[row][column],
-                            ActionCell{ActionType::Shift, state.transitions.at(sym)}
-                        );
-                    }
+                    FillShiftAction(row, item, first, curr_state.transitions.at(sym));
                 }
                 // GOTO
                 else {
                     std::size_t column      = nonterminal_encoding[sym];
-                    goto_table[row][column] = GotoCell{state.transitions.at(sym)};
+                    goto_table[row][column] = GotoCell{curr_state.transitions.at(sym)};
                 }
             }
         }
@@ -86,8 +113,14 @@ namespace lr {
             nonterminal_decoding.insert({nonterminal_code, nonterm});
         }
 
-        action_table.resize(rows, std::vector<ActionCell>(FindActionColumnsAmount()));
-        goto_table.resize(rows, std::vector<GotoCell>(grammar.GetNonterminals().size()));
+        action_table.resize(
+            rows,
+            std::vector<ActionCell>(FindActionColumnsAmount())
+        );
+        goto_table.resize(
+            rows,
+            std::vector<GotoCell>(grammar.GetNonterminals().size())
+        );
 
         FillTables(automaton);
     }

@@ -10,13 +10,13 @@ namespace lr {
     }
 
     std::ostream &operator<<(std::ostream &out, const Lookahead &lookahead) {
-        for (std::size_t i = 0; i < lookahead.GetLookaheadSize(); ++i) {
+        for (std::size_t i = 0; i < lookahead.lookahead_size; ++i) {
             if (i < lookahead.symbols.size()) {
                 out << lookahead.symbols[i];
             } else {
                 out << "$";
             }
-            if (i + 1 != lookahead.GetLookaheadSize()) {
+            if (i + 1 != lookahead.lookahead_size) {
                 out << " ";
             }
         }
@@ -32,12 +32,14 @@ namespace lr {
         if (prod.rhs.empty()) {
             out << "ε ";
         }
+
         out << "]";
         return out;
     }
 
     std::ostream &operator<<(std::ostream &out, const Item &item) {
         out << "[ " << item.production->GetLHS() << " -\\> ";
+
         const std::vector<Symbol> &rhs = item.production->GetRHS();
         for (std::size_t i = 0; i < rhs.size(); ++i) {
             if (i == item.dot_position) {
@@ -48,17 +50,20 @@ namespace lr {
         if (item.dot_position == rhs.size()) {
             out << "• ";
         }
-        if (!item.lookaheads.empty() && item.lookaheads.begin()->GetLookaheadSize() != 0) {
+
+        if (!item.lookaheads.empty() &&
+            item.lookaheads.begin()->GetLookaheadSize() != 0) {
             out << "\\| ";
-            std::size_t idx                                 = 0;
-            const std::unordered_set<Lookahead> &lookaheads = item.lookaheads;
-            for (const Lookahead &lookahead : lookaheads) {
+            std::size_t idx = 0;
+
+            for (const Lookahead &lookahead : item.lookaheads) {
                 out << lookahead << " ";
-                if (++idx != lookaheads.size()) {
+                if (++idx != item.lookaheads.size()) {
                     out << "¦ ";
                 }
             }
         }
+
         out << "]";
         return out;
     }

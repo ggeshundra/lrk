@@ -8,12 +8,26 @@
 
 auto ParseArguments(int argc, char **argv) {
     cxxopts::Options options("LRGen", "Generator of LR compiler");
-    options.add_options()
-    ("l,lookahead", "Lookahead size", cxxopts::value<std::size_t>()->default_value("1"))
-    ("in", "Path to input file with grammar productions in specified format", cxxopts::value<std::string>())
-    ("out-automaton", "Path to output file with LR automaton in dot format", cxxopts::value<std::string>()->default_value("lr-aut.dot"))
-    ("out-table", "Path to output file with LR table in md format", cxxopts::value<std::string>()->default_value("lr-table.md"))
-    ("h,help", "Print help page");
+    options.add_options()(
+        "l,lookahead",
+        "Lookahead size",
+        cxxopts::value<std::size_t>()->default_value("1")
+    )(
+        "in",
+        "Path to input file with grammar productions in specified format",
+        cxxopts::value<std::string>()
+    )(
+        "out-automaton",
+        "Path to output file with LR automaton in dot format",
+        cxxopts::value<std::string>()->default_value("lr-aut.dot")
+    )(
+        "out-table",
+        "Path to output file with LR table in md format",
+        cxxopts::value<std::string>()->default_value("lr-table.md")
+    )(
+        "h,help",
+        "Print help page"
+    );
     return options.parse(argc, argv);
 }
 
@@ -30,7 +44,8 @@ void HelpPage() {
 
 void ThrowProductionPresentationException(const std::string &line) {
     throw std::invalid_argument(
-        "Production presentation error in line \'" + line +
+        "Production presentation error in line \'" +
+        line +
         "\'\nFormat of valid grammar productions is "
         "specified in the README.md\nExample of a valid "
         "production declaration:\n S -> a | b S | ε"
@@ -54,11 +69,13 @@ std::vector<lr::Production> ParseProductions(const std::string &in_path) {
     std::vector<lr::Production> productions;
 
     std::ifstream in_file(in_path);
+
     std::string line;
     while (std::getline(in_file, line)) {
         if (line.empty()) {
             continue;
         }
+
         std::istringstream line_stream(line);
         std::string arrow;
         std::string lhs_name;
@@ -90,6 +107,7 @@ std::vector<lr::Production> ParseProductions(const std::string &in_path) {
         }
         PushProduction(productions, lhs, rhs, line);
     }
+
     return productions;
 }
 

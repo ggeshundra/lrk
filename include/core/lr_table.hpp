@@ -7,6 +7,8 @@
 
 namespace lr {
 
+    class FirstSetContainer;
+
     class Grammar;
 
     class LRAutomaton;
@@ -37,9 +39,9 @@ namespace lr {
         std::unordered_map<Symbol, std::size_t> nonterminal_encoding; // 0-Indexation
         std::unordered_map<std::size_t, Symbol> nonterminal_decoding; // 0-Indexation
         std::vector<Production> productions;
-        const std::size_t lookahead_size;
+        std::size_t lookahead_size;
 
-        void UpdateCell(ActionCell &dst, ActionCell src);
+        void UpdateCell(ActionCell &dst, ActionCell src) const;
 
         std::size_t FindActionColumnsAmount() const;
 
@@ -50,6 +52,18 @@ namespace lr {
         // Decode a column index from the ACTION table into a lookahead sequence of
         // terminals. Is used in LR. 0 is $^k
         Lookahead GetActionLookahead(std::size_t column) const;
+
+        void FillReduceAction(
+            std::size_t row,
+            const Item &item
+        );
+
+        void FillShiftAction(
+            std::size_t row,
+            const Item &item,
+            const FirstSetContainer &first,
+            std::size_t shift_state
+        );
 
         // LRGen exclusive
         void FillTables(const LRAutomaton &automaton);

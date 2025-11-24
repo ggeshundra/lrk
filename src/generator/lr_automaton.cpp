@@ -32,7 +32,8 @@ namespace lr {
         };
         states.push_back(
             {{start_item},
-             grammar.GetClosure({start_item})}
+             grammar.GetClosure({start_item}),
+             {}}
         ); // Start state
 
         std::unordered_map<
@@ -57,7 +58,8 @@ namespace lr {
                 kernel_item_set_to_state_index[accept_state_items] = 1;
                 states.push_back(
                     {accept_state_items,
-                     grammar.GetClosure(accept_state_items)}
+                     grammar.GetClosure(accept_state_items),
+                     {}}
                 );
             } // So that the accepting state is guaranteed to be id 1
 
@@ -66,7 +68,8 @@ namespace lr {
                     kernel_item_set_to_state_index[goto_set] = states.size();
                     states.push_back(
                         {goto_set,
-                         grammar.GetClosure(goto_set)}
+                         grammar.GetClosure(goto_set),
+                         {}}
                     );
                 }
                 states[i].transitions[sym] = kernel_item_set_to_state_index[goto_set];

@@ -14,18 +14,22 @@ namespace lr {
         );
 
         out << "# k = " << table.lookahead_size << "\n";
+
         out << "## TERMINALS\n";
         for (const auto &[_, term] : sorted_terminals) {
             out << term << " ";
         }
+
         out << "\n\n## NONTERMINALS\n";
         for (const auto &[_, nonterm] : sorted_nonterminals) {
             out << nonterm << " ";
         }
+
         out << "\n\n## PRODUCTIONS\n";
         for (const Production &prod : table.productions) {
             out << prod << "\n\n";
         }
+
         out << "## ACTION\n| state | ";
         for (std::size_t column = 0; column < table.action_table[0].size(); ++column) {
             Lookahead column_name = table.GetActionLookahead(column);
