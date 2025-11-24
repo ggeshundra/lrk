@@ -4,10 +4,17 @@
 
 namespace lr {
 
-    struct Production {
+    class Production {
         Symbol lhs;
         std::vector<Symbol> rhs;
         std::size_t index;
+
+      public:
+        const Symbol &GetLHS() const;
+
+        const std::vector<Symbol> &GetRHS() const;
+
+        std::size_t GetIndex() const;
 
         bool operator==(const Production &other) const;
 
@@ -21,11 +28,12 @@ namespace std {
 
     template <> struct hash<lr::Production> {
         size_t operator()(const lr::Production &prod) const noexcept {
-            size_t h = hash<lr::Symbol>()(prod.lhs) ^ hash<size_t>()(prod.index);
-            for (const lr::Symbol &sym : prod.rhs) {
-                lr::GeneralizedHashMutation(h, sym);
+            size_t seed = hash<lr::Symbol>()(prod.GetLHS()) ^ hash<size_t>()(prod.GetIndex());
+            const std::vector<lr::Symbol> &rhs = prod.GetRHS();
+            for (const lr::Symbol &sym : rhs) {
+                lr::GeneralizedHashMutation(seed, sym);
             }
-            return h;
+            return seed;
         }
     };
 

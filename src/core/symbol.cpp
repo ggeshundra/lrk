@@ -22,12 +22,12 @@ namespace lr {
 
     std::string Symbol::GetNameWithEscaping() const {
         std::string result;
-        for (std::uint8_t c : name) { // Safe, since ASCII bytes are < 0x80,
+        for (char character : name) { // Safe, since ASCII bytes are < 0x80,
                                       // multibyte chars are >= 0x80
-            if (escaping_characters.contains(c)) {
+            if (escaping_characters.contains(character)) {
                 result += '\\';
             }
-            result += c;
+            result += character;
         }
         return result;
     }
@@ -35,22 +35,22 @@ namespace lr {
     std::string Symbol::GetNameWithoutEscaping() const {
         std::string result;
         bool prev_backslash = false;
-        for (std::uint8_t c : name) { // Safe, since ASCII bytes are < 0x80,
-            // multibyte chars are >= 0x80
-            if (!prev_backslash && c == '\\') {
+        for (char character : name) { // Safe, since ASCII bytes are < 0x80,
+                                      // multibyte chars are >= 0x80
+            if (!prev_backslash && character == '\\') {
                 prev_backslash = true;
                 continue;
             }
             prev_backslash = false;
-            result += c;
+            result += character;
         }
         return result;
     }
 
     std::size_t Symbol::GetUTF8StringLength() const {
         std::size_t length = 0;
-        for (std::uint8_t c : name) {
-            if ((c & 0xC0) != 0x80) {
+        for (std::uint8_t character : name) {
+            if ((character & 0xC0) != 0x80) {
                 ++length;
             }
         }

@@ -19,12 +19,12 @@ namespace lr {
                     continue;
                 }
                 // REDUCE
-                if (item.dot_position == item.production->rhs.size()) {
+                if (item.dot_position == item.production->GetRHS().size()) {
                     if (lookahead_size == 0) {
                         for (std::size_t column = 0; column < action_table[0].size(); ++column) {
                             UpdateCell(
                                 action_table[row][column],
-                                ActionCell{ActionType::Reduce, item.production->index}
+                                ActionCell{ActionType::Reduce, item.production->GetIndex()}
                             );
                         }
                     } else {
@@ -32,14 +32,14 @@ namespace lr {
                             std::size_t column = GetActionColumn(lookahead);
                             UpdateCell(
                                 action_table[row][column],
-                                ActionCell{ActionType::Reduce, item.production->index}
+                                ActionCell{ActionType::Reduce, item.production->GetIndex()}
                             );
                         }
                     }
                     continue;
                 }
 
-                const Symbol &sym = item.production->rhs[item.dot_position];
+                const Symbol &sym = item.production->GetRHS()[item.dot_position];
                 // SHIFT
                 if (sym.IsTerminal()) {
                     std::unordered_set<Lookahead> shift_first_set;

@@ -45,10 +45,10 @@ namespace lr {
         while (!to_process.empty()) {
             Item curr_item = to_process.front();
             to_process.pop();
-            if (curr_item.dot_position >= curr_item.production->rhs.size()) {
+            if (curr_item.dot_position >= curr_item.production->GetRHS().size()) {
                 continue;
             }
-            const Symbol &nonterm = curr_item.production->rhs[curr_item.dot_position];
+            const Symbol &nonterm = curr_item.production->GetRHS()[curr_item.dot_position];
             if (nonterm.IsTerminal()) {
                 continue;
             }
@@ -118,27 +118,28 @@ namespace lr {
         }
 
         for (const Production &prod : prods) {
-            Symbol nonterm{prod.lhs.GetName(), false};
+            Symbol nonterm{prod.GetLHS().GetName(), false};
             nonterminals.insert(nonterm);
         } // This is where we determine non-terminals
         symbols = nonterminals;
 
-        start_symbol = Symbol{prods[0].lhs.GetName(), false};
+        start_symbol = Symbol{prods[0].GetLHS().GetName(), false};
 
         std::vector<Production> to_add;
         for (const Production &prod : prods) {
-            Symbol lhs{prod.lhs.GetName(), false};
-            std::vector<Symbol> rhs;
-            for (const Symbol &sym : prod.rhs) {
+            Symbol lhs{prod.GetLHS().GetName(), false};
+            std::vector<Symbol> to_add_rhs;
+            const std::vector<Symbol> &prod_rhs = prod.GetRHS();
+            for (const Symbol &sym : prod_rhs) {
                 bool is_terminal = false;
                 if (!nonterminals.contains(Symbol{sym.GetName(), false})) {
                     is_terminal = true;
                     terminals.insert(sym);
                     symbols.insert(sym);
                 }
-                rhs.push_back(Symbol{sym.GetName(), is_terminal});
+                to_add_rhs.push_back(Symbol{sym.GetName(), is_terminal});
             }
-            to_add.push_back(Production{lhs, rhs, to_add.size() + 1});
+            to_add.push_back(Production{lhs, to_add_rhs, to_add.size() + 1});
         } // Makes raw productions ready for usage in context of the entire grammar
 
         AugmentStartSymbol();
@@ -147,7 +148,7 @@ namespace lr {
         }
 
         for (const Production &prod : productions) {
-            productions_derived_from[prod.lhs].push_back(&prod);
+            productions_derived_from[prod.GetLHS()].push_back(&prod);
         }
 
         first_set_container.Initialize(terminals, nonterminals, productions);

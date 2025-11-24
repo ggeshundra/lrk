@@ -71,7 +71,7 @@ std::vector<lr::Production> ParseProductions(const std::string &in_path) {
             if (productions.empty()) {
                 ThrowProductionPresentationException(line);
             }
-            lhs = productions.back().lhs;
+            lhs = productions.back().GetLHS();
         } else {
             std::string arrow;
             if (!(line_stream >> arrow) || arrow != "->") {

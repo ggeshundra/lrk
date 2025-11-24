@@ -20,12 +20,13 @@ namespace lr {
 
             for (const Production &prod : productions) {
                 std::unordered_set<Lookahead> found_lookaheads = {{lookahead_size}};
-                for (const Symbol &sym : prod.rhs) {
+                const std::vector<Symbol> &rhs                 = prod.GetRHS();
+                for (const Symbol &sym : rhs) {
                     found_lookaheads =
                         LookaheadSetsConcat(found_lookaheads, first_set_by_symbol[sym]);
                 }
                 for (const Lookahead &lookahead : found_lookaheads) {
-                    if (first_set_by_symbol[prod.lhs].insert(lookahead).second) {
+                    if (first_set_by_symbol[prod.GetLHS()].insert(lookahead).second) {
                         changed = true;
                     }
                 }
@@ -36,12 +37,11 @@ namespace lr {
     void FirstSetContainer::InitializeBySuffix(const std::vector<Production> &productions) {
         for (const Production &prod : productions) {
             std::unordered_set<Lookahead> propagating_first_set = {{lookahead_size}};
-            for (int dot_position = static_cast<int>(prod.rhs.size()); dot_position > -1;
-                 --dot_position) {
-                ItemNoLookahead item{&prod, static_cast<std::size_t>(dot_position)};
-                if (item.dot_position < prod.rhs.size()) {
+            for (int dot_pos = static_cast<int>(prod.GetRHS().size()); dot_pos > -1; --dot_pos) {
+                ItemNoLookahead item{&prod, static_cast<std::size_t>(dot_pos)};
+                if (item.dot_position < prod.GetRHS().size()) {
                     propagating_first_set = LookaheadSetsConcat(
-                        first_set_by_symbol[prod.rhs[item.dot_position]], propagating_first_set
+                        first_set_by_symbol[prod.GetRHS()[item.dot_position]], propagating_first_set
                     );
                 }
                 first_set_by_suffix[item] = propagating_first_set;

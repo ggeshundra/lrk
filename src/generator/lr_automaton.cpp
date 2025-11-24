@@ -7,10 +7,10 @@ namespace lr {
         std::unordered_map<Symbol, std::unordered_set<Item>> &goto_set_by_symbol
     ) const {
         for (const Item &item : closure) {
-            if (item.dot_position >= item.production->rhs.size()) {
+            if (item.dot_position >= item.production->GetRHS().size()) {
                 continue;
             }
-            const Symbol &goto_symbol = item.production->rhs[item.dot_position];
+            const Symbol &goto_symbol = item.production->GetRHS()[item.dot_position];
             goto_set_by_symbol[goto_symbol].insert(
                 {item.production, item.dot_position + 1, item.lookaheads}
             );
@@ -30,7 +30,7 @@ namespace lr {
 
             if (i == 0) {
                 const std::unordered_set<Item> &accept_state_items =
-                    goto_set_by_symbol[start_item.production->rhs[0]];
+                    goto_set_by_symbol[start_item.production->GetRHS()[0]];
                 State accept_state{accept_state_items, grammar.GetClosure(accept_state_items)};
                 kernel_item_set_to_state_index[accept_state_items] = 1;
                 states.push_back(accept_state);

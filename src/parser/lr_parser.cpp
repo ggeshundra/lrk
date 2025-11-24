@@ -61,13 +61,13 @@ namespace lr {
             case LRTable::ActionType::Reduce: {
                 std::size_t prod_idx   = action_cell.action_number;
                 const Production &prod = table.productions[prod_idx];
-                for (std::size_t i = 0; i < prod.rhs.size(); ++i) {
+                for (std::size_t i = 0; i < prod.GetRHS().size(); ++i) {
                     stack.pop();
                 }
                 curr_state                         = stack.top().state;
-                std::size_t goto_column            = table.nonterminal_encoding.at(prod.lhs);
+                std::size_t goto_column            = table.nonterminal_encoding.at(prod.GetLHS());
                 const LRTable::GotoCell &goto_cell = table.goto_table[curr_state][goto_column];
-                stack.push({prod.lhs, goto_cell.goto_state});
+                stack.push({prod.GetLHS(), goto_cell.goto_state});
                 parse_tree.ApplyProduction(prod);
                 should_read = false;
             } break;

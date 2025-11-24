@@ -22,11 +22,12 @@ namespace lr {
     }
 
     std::ostream &operator<<(std::ostream &out, const Production &prod) {
-        out << "[ " << prod.lhs << " -\\> ";
-        for (const Symbol &sym : prod.rhs) {
+        out << "[ " << prod.GetLHS() << " -\\> ";
+        const std::vector<Symbol> &rhs = prod.GetRHS();
+        for (const Symbol &sym : rhs) {
             out << sym << " ";
         }
-        if (prod.rhs.empty()) {
+        if (rhs.empty()) {
             out << "ε ";
         }
         out << "]";
@@ -34,14 +35,15 @@ namespace lr {
     }
 
     std::ostream &operator<<(std::ostream &out, const Item &item) {
-        out << "[ " << item.production->lhs << " -\\> ";
-        for (std::size_t i = 0; i < item.production->rhs.size(); ++i) {
+        out << "[ " << item.production->GetLHS() << " -\\> ";
+        const std::vector<Symbol> &rhs = item.production->GetRHS();
+        for (std::size_t i = 0; i < rhs.size(); ++i) {
             if (i == item.dot_position) {
                 out << "• ";
             }
-            out << item.production->rhs[i] << " ";
+            out << rhs[i] << " ";
         }
-        if (item.dot_position == item.production->rhs.size()) {
+        if (item.dot_position == rhs.size()) {
             out << "• ";
         }
         if (!item.lookaheads.empty() && item.lookaheads.begin()->lookahead_size != 0) {
