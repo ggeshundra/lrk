@@ -5,8 +5,7 @@ namespace lr {
     void LRAutomaton::FillGotoSets(
         const std::unordered_set<Item> &closure,
         std::unordered_map<Symbol, std::unordered_set<Item>> &goto_set_by_symbol
-    )
-        const {
+    ) const {
         for (const Item &item : closure) {
             if (item.dot_position >= item.production->rhs.size()) {
                 continue;
@@ -20,12 +19,9 @@ namespace lr {
 
     void LRAutomaton::FillCanonicalItems() {
         Item start_item{&grammar.productions[0], 0, {{grammar.lookahead_size}}};
-        states.push_back(
-            {{start_item}, grammar.GetClosure({start_item})}
-        ); // Start state
+        states.push_back({{start_item}, grammar.GetClosure({start_item})}); // Start state
 
-        std::unordered_map<std::unordered_set<Item>, std::size_t>
-            kernel_item_set_to_state_index;
+        std::unordered_map<std::unordered_set<Item>, std::size_t> kernel_item_set_to_state_index;
         kernel_item_set_to_state_index[{start_item}] = 0;
 
         for (std::size_t i = 0; i < states.size(); ++i) {
@@ -50,8 +46,7 @@ namespace lr {
         }
     }
 
-    LRAutomaton::LRAutomaton(const Grammar &grammar) :
-        grammar(grammar) {
+    LRAutomaton::LRAutomaton(const Grammar &grammar) : grammar(grammar) {
         FillCanonicalItems();
     }
 

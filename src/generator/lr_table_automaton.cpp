@@ -6,8 +6,7 @@ namespace lr {
     void LRTable::FillTables(const LRAutomaton &automaton) {
         const Grammar &grammar = automaton.grammar;
         // ACCEPT
-        action_table[1][GetActionColumn({lookahead_size})] =
-            ActionCell{ActionType::Accept};
+        action_table[1][GetActionColumn({lookahead_size})] = ActionCell{ActionType::Accept};
 
         Item accept_item         = *automaton.states[0].kernel_items.begin();
         accept_item.dot_position = 1;
@@ -21,14 +20,19 @@ namespace lr {
                 // REDUCE
                 if (item.dot_position == item.production->rhs.size()) {
                     if (lookahead_size == 0) {
-                        for (std::size_t column = 0; column < action_table[0].size();
-                             ++column) {
-                            UpdateCell(action_table[row][column], ActionCell{ActionType::Reduce, item.production->index});
+                        for (std::size_t column = 0; column < action_table[0].size(); ++column) {
+                            UpdateCell(
+                                action_table[row][column],
+                                ActionCell{ActionType::Reduce, item.production->index}
+                            );
                         }
                     } else {
                         for (const Lookahead &lookahead : item.lookaheads) {
                             std::size_t column = GetActionColumn(lookahead);
-                            UpdateCell(action_table[row][column], ActionCell{ActionType::Reduce, item.production->index});
+                            UpdateCell(
+                                action_table[row][column],
+                                ActionCell{ActionType::Reduce, item.production->index}
+                            );
                         }
                     }
                     continue;
@@ -44,13 +48,15 @@ namespace lr {
                         shift_first_set = grammar.first.first_set_by_suffix.at(
                             {item.production, item.dot_position}
                         );
-                        shift_first_set =
-                            LookaheadSetsConcat(shift_first_set, item.lookaheads);
+                        shift_first_set = LookaheadSetsConcat(shift_first_set, item.lookaheads);
                     }
 
                     for (const Lookahead &shift_read : shift_first_set) {
                         std::size_t column = GetActionColumn(shift_read);
-                        UpdateCell(action_table[row][column], ActionCell{ActionType::Shift, state.transitions.at(sym)});
+                        UpdateCell(
+                            action_table[row][column],
+                            ActionCell{ActionType::Shift, state.transitions.at(sym)}
+                        );
                     }
                 }
                 // GOTO
@@ -77,8 +83,12 @@ namespace lr {
             nonterminal_decoding.insert({nonterminal_code, nonterm});
         }
 
-        action_table.resize(automaton.states.size(), std::vector<ActionCell>(FindActionColumnsAmount()));
-        goto_table.resize(automaton.states.size(), std::vector<GotoCell>(grammar.nonterminals.size()));
+        action_table.resize(
+            automaton.states.size(), std::vector<ActionCell>(FindActionColumnsAmount())
+        );
+        goto_table.resize(
+            automaton.states.size(), std::vector<GotoCell>(grammar.nonterminals.size())
+        );
 
         FillTables(automaton);
     }

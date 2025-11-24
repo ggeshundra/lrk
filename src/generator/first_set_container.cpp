@@ -33,19 +33,15 @@ namespace lr {
         }
     }
 
-    void FirstSetContainer::InitializeBySuffix(
-        const std::vector<Production> &productions
-    ) {
+    void FirstSetContainer::InitializeBySuffix(const std::vector<Production> &productions) {
         for (const Production &prod : productions) {
             std::unordered_set<Lookahead> propagating_first_set = {{lookahead_size}};
-            for (int dot_position = static_cast<int>(prod.rhs.size());
-                 dot_position > -1;
+            for (int dot_position = static_cast<int>(prod.rhs.size()); dot_position > -1;
                  --dot_position) {
                 ItemNoLookahead item{&prod, static_cast<std::size_t>(dot_position)};
                 if (item.dot_position < prod.rhs.size()) {
                     propagating_first_set = LookaheadSetsConcat(
-                        first_set_by_symbol[prod.rhs[item.dot_position]],
-                        propagating_first_set
+                        first_set_by_symbol[prod.rhs[item.dot_position]], propagating_first_set
                     );
                 }
                 first_set_by_suffix[item] = propagating_first_set;

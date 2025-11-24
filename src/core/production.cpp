@@ -18,8 +18,7 @@ namespace lr {
         for (const Symbol &sym : rhs) {
             if (sym.IsEpsilon()) {
                 if (rhs.size() != 1) {
-                    throw std::invalid_argument(
-                        "ε can only appear alone on the RHS of a production"
+                    throw std::invalid_argument("ε can only appear alone on the RHS of a production"
                     );
                 }
                 this->rhs.clear();

@@ -44,8 +44,7 @@ namespace lr {
         if (item.dot_position == item.production->rhs.size()) {
             out << "• ";
         }
-        if (!item.lookaheads.empty() &&
-            item.lookaheads.begin()->lookahead_size != 0) {
+        if (!item.lookaheads.empty() && item.lookaheads.begin()->lookahead_size != 0) {
             out << "\\| ";
             std::size_t idx = 0;
             for (const Lookahead &lookahead : item.lookaheads) {

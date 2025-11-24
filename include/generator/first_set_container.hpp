@@ -16,11 +16,19 @@ namespace lr {
             first_set_by_suffix; // each Lookahead is at most lookahead_size
         const std::size_t lookahead_size;
 
-        void InitializeBySymbol(const std::unordered_set<Symbol> &terminals, const std::unordered_set<Symbol> &nonterminals, const std::vector<Production> &productions);
+        void InitializeBySymbol(
+            const std::unordered_set<Symbol> &terminals,
+            const std::unordered_set<Symbol> &nonterminals,
+            const std::vector<Production> &productions
+        );
 
         void InitializeBySuffix(const std::vector<Production> &productions);
 
-        void Initialize(const std::unordered_set<Symbol> &terminals, const std::unordered_set<Symbol> &nonterminals, const std::vector<Production> &productions);
+        void Initialize(
+            const std::unordered_set<Symbol> &terminals,
+            const std::unordered_set<Symbol> &nonterminals,
+            const std::vector<Production> &productions
+        );
 
         FirstSetContainer(std::size_t lookahead_size);
     };

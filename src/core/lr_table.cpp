@@ -7,8 +7,7 @@
 namespace lr {
 
     bool LRTable::ActionCell::operator==(const ActionCell &other) const {
-        return action_type == other.action_type &&
-               action_number == other.action_number;
+        return action_type == other.action_type && action_number == other.action_number;
     }
 
     bool LRTable::ActionCell::operator!=(const ActionCell &other) const {
@@ -37,8 +36,7 @@ namespace lr {
 
     Lookahead LRTable::GetActionLookahead(std::size_t column) const {
         Lookahead out{std::max(1ul, lookahead_size)};
-        std::size_t base =
-            terminal_encoding.size(); // No terminal case is sieved during LRGen
+        std::size_t base = terminal_encoding.size(); // No terminal case is sieved during LRGen
         while (column > 0) {
             std::size_t digit = --column % base + 1;
             column /= base;
@@ -50,7 +48,10 @@ namespace lr {
 
     void LRTable::UpdateCell(ActionCell &dst, ActionCell src) {
         if (dst.action_type != ActionType::Error && dst != src) {
-            throw std::invalid_argument("The grammar is not LR-" + std::to_string(lookahead_size) + ", there is a conflict in LR table");
+            throw std::invalid_argument(
+                "The grammar is not LR-" + std::to_string(lookahead_size) +
+                ", there is a conflict in LR table"
+            );
         }
         dst = src;
     }

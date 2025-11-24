@@ -15,8 +15,7 @@ namespace lr {
         };
         std::queue<QueueObject> process_queue;
         process_queue.push({0, parse_tree.top_level_nodes[0]});
-        out << "  " << nodes++ << " [label=\"" << process_queue.front().node->sym
-            << "\"]\n";
+        out << "  " << nodes++ << " [label=\"" << process_queue.front().node->sym << "\"]\n";
         while (!process_queue.empty()) {
             QueueObject curr = process_queue.front();
             process_queue.pop();

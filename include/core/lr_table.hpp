@@ -12,10 +12,7 @@ namespace lr {
     struct LRAutomaton;
 
     struct LRTable {
-        enum class ActionType { Shift,
-                                Reduce,
-                                Accept,
-                                Error };
+        enum class ActionType { Shift, Reduce, Accept, Error };
 
         struct ActionCell {
             ActionType action_type    = ActionType::Error;

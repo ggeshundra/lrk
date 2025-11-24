@@ -59,8 +59,7 @@ namespace lr {
     }
 
     std::unordered_set<Lookahead> LookaheadSetsConcat(
-        const std::unordered_set<Lookahead> &first,
-        const std::unordered_set<Lookahead> &second
+        const std::unordered_set<Lookahead> &first, const std::unordered_set<Lookahead> &second
     ) {
         std::unordered_set<Lookahead> result;
         result.reserve(first.size() * std::max<std::size_t>(1, second.size()));

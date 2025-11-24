@@ -6,11 +6,9 @@
 
 namespace lr {
 
-    std::unordered_set<Item> Grammar::GetClosure(
-        const std::unordered_set<Item> &kernel_items
+    std::unordered_set<Item> Grammar::GetClosure(const std::unordered_set<Item> &kernel_items
     ) const {
-        std::unordered_map<ItemNoLookahead, std::unordered_set<Lookahead>>
-            lookaheads_by_item;
+        std::unordered_map<ItemNoLookahead, std::unordered_set<Lookahead>> lookaheads_by_item;
         std::queue<Item> to_process;
         for (const Item &item : kernel_items) {
             lookaheads_by_item[{item.production, item.dot_position}] = item.lookaheads;
@@ -38,8 +36,7 @@ namespace lr {
                 Item new_item{prod, 0, possible_lookaheads};
                 ItemNoLookahead unique_item{prod, 0};
                 if (lookaheads_by_item.contains(unique_item)) {
-                    for (const Lookahead &existing_lookahead :
-                         lookaheads_by_item[unique_item]) {
+                    for (const Lookahead &existing_lookahead : lookaheads_by_item[unique_item]) {
                         new_item.lookaheads.erase(existing_lookahead);
                     } // Finding actually new lookaheads
                     if (new_item.lookaheads.empty()) {
@@ -109,8 +106,7 @@ namespace lr {
         start_symbol             = prods[0].lhs;
         start_symbol.is_terminal = false;
 
-        productions.push_back(
-            Production{{"placeholder"}, {}, 0}
+        productions.push_back(Production{{"placeholder"}, {}, 0}
         ); // Placeholder for AugmentStartSymbol() production
 
         for (const Production &prod : prods) {

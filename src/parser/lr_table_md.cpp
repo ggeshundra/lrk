@@ -13,11 +13,7 @@ namespace lr {
             line_stream >> buffer >> buffer >> buffer >> buffer; // # k = SIZE
             return std::stoul(buffer);
         }()) {
-        enum class ParseStage { Term,
-                                Nonterm,
-                                Prod,
-                                Action,
-                                Goto };
+        enum class ParseStage { Term, Nonterm, Prod, Action, Goto };
 
         try {
             ParseStage curr_stage = ParseStage::Term;
@@ -98,12 +94,9 @@ namespace lr {
                     productions.push_back(to_add);
                 } break;
                 case ParseStage::Action: {
-                    action_table.push_back(
-                        std::vector<LRTable::ActionCell>(action_columns)
-                    );
+                    action_table.push_back(std::vector<LRTable::ActionCell>(action_columns));
                     line_stream >> buffer >> buffer >> buffer; // | state |
-                    for (std::size_t curr_column = 0; line_stream >> buffer;
-                         ++curr_column) {
+                    for (std::size_t curr_column = 0; line_stream >> buffer; ++curr_column) {
                         if (buffer == "|") {
                             continue;
                         }
@@ -119,8 +112,7 @@ namespace lr {
                                     LRTable::ActionType::Reduce;
                             }
                             buffer.erase(buffer.begin());
-                            action_table[curr_row][curr_column].action_number =
-                                std::stoul(buffer);
+                            action_table[curr_row][curr_column].action_number = std::stoul(buffer);
                         }
                         line_stream >> buffer; // |
                     }
@@ -128,8 +120,7 @@ namespace lr {
                 case ParseStage::Goto: {
                     goto_table.push_back(std::vector<LRTable::GotoCell>(goto_columns));
                     line_stream >> buffer >> buffer >> buffer; // | state |
-                    for (std::size_t curr_column = 0; line_stream >> buffer;
-                         ++curr_column) {
+                    for (std::size_t curr_column = 0; line_stream >> buffer; ++curr_column) {
                         if (buffer == "|") {
                             continue;
                         }
@@ -140,9 +131,7 @@ namespace lr {
                 }
             }
         } catch (...) {
-            throw std::invalid_argument(
-                "LR Table markdown file was improperly modified"
-            );
+            throw std::invalid_argument("LR Table markdown file was improperly modified");
         }
     }
 

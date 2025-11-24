@@ -14,8 +14,7 @@ namespace lr {
         TrieNode *curr_node = trie_root;
         std::vector<Token> result;
         std::invalid_argument exception{
-            "Invalid string \'" + input +
-            "\' - cannot be greedy tokenized into given terminals"
+            "Invalid string \'" + input + "\' - cannot be greedy tokenized into given terminals"
         };
         std::size_t whitespace_counter = 0;
 
@@ -48,8 +47,7 @@ namespace lr {
         return result;
     }
 
-    Tokenizer::Tokenizer(const std::unordered_set<Symbol> &terminals) :
-        trie_root(new TrieNode) {
+    Tokenizer::Tokenizer(const std::unordered_set<Symbol> &terminals) : trie_root(new TrieNode) {
         for (const Symbol &term : terminals) {
             TrieNode *curr_node = trie_root;
             for (std::uint8_t c : term.name) {

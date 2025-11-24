@@ -10,8 +10,7 @@ namespace lr {
 
     void ParseTree::ApplyProduction(const Production &prod) {
         Node *lhs_node = new Node{prod.lhs};
-        for (std::size_t i = top_level_nodes.size() - prod.rhs.size();
-             i < top_level_nodes.size();
+        for (std::size_t i = top_level_nodes.size() - prod.rhs.size(); i < top_level_nodes.size();
              ++i) {
             top_level_nodes[i]->parent = lhs_node;
             lhs_node->children.push_back(top_level_nodes[i]);

@@ -52,8 +52,7 @@ namespace lr {
 
         // Inserts symbols from an iterable entity. If the Lookahead instance contains
         // only terminal Symbols, then the size doesn't exceed the lookahead_size
-        template <typename Iterable>
-        void InsertSymbols(const Iterable &iterable) {
+        template <typename Iterable> void InsertSymbols(const Iterable &iterable) {
             if constexpr (std::is_same_v<std::decay_t<Iterable>, Symbol>) {
                 if (only_terminals && symbols.size() >= lookahead_size) {
                     return;
@@ -89,28 +88,24 @@ namespace lr {
     // concatenated sequences do not exceed the lookahead size. Lookahead size is
     // retrieved from the first set of Lookaheads
     std::unordered_set<Lookahead> LookaheadSetsConcat(
-        const std::unordered_set<Lookahead> &first,
-        const std::unordered_set<Lookahead> &second
+        const std::unordered_set<Lookahead> &first, const std::unordered_set<Lookahead> &second
     );
 
     // https://stackoverflow.com/questions/20511347/a-good-hash-function-for-a-vector
-    template <typename T>
-    void GeneralizedHashMutation(std::size_t &hash, const T &key) {
+    template <typename T> void GeneralizedHashMutation(std::size_t &hash, const T &key) {
         hash ^= std::hash<T>()(key) + 0x9E3779B9 + (hash << 6) + (hash >> 2);
     }
 
 } // namespace lr
 
 namespace std {
-    template <>
-    struct hash<lr::Symbol> {
+    template <> struct hash<lr::Symbol> {
         size_t operator()(const lr::Symbol &sym) const noexcept {
             return hash<string>()(sym.name) ^ hash<bool>()(sym.is_terminal);
         }
     };
 
-    template <>
-    struct hash<vector<lr::Symbol>> {
+    template <> struct hash<vector<lr::Symbol>> {
         size_t operator()(const vector<lr::Symbol> &symbols) const noexcept {
             size_t h = 0;
             for (const lr::Symbol &sym : symbols) {
@@ -120,8 +115,7 @@ namespace std {
         }
     };
 
-    template <>
-    struct hash<lr::Lookahead> {
+    template <> struct hash<lr::Lookahead> {
         size_t operator()(const lr::Lookahead &lookahead) const noexcept {
             size_t h = hash<size_t>()(lookahead.lookahead_size);
             for (const lr::Symbol &sym : lookahead.symbols) {
@@ -131,11 +125,8 @@ namespace std {
         }
     };
 
-    template <>
-    struct hash<unordered_set<lr::Lookahead>> {
-        size_t operator()(
-            const unordered_set<lr::Lookahead> &lookaheads
-        ) const noexcept {
+    template <> struct hash<unordered_set<lr::Lookahead>> {
+        size_t operator()(const unordered_set<lr::Lookahead> &lookaheads) const noexcept {
             size_t h = 0;
             for (const lr::Lookahead &lookahead : lookaheads) {
                 h ^= hash<lr::Lookahead>()(lookahead);

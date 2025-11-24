@@ -32,12 +32,20 @@ void HelpPage() {
 }
 
 void ThrowProductionPresentationException(const std::string &line) {
-    throw std::invalid_argument("Production presentation error in line \'" + line + "\'\nFormat of valid grammar productions is "
-                                                                                    "specified in the README.md\nExample of a valid "
-                                                                                    "production declaration:\n S -> a | b S | ε");
+    throw std::invalid_argument(
+        "Production presentation error in line \'" + line +
+        "\'\nFormat of valid grammar productions is "
+        "specified in the README.md\nExample of a valid "
+        "production declaration:\n S -> a | b S | ε"
+    );
 }
 
-void PushProduction(std::vector<lr::Production> &productions, lr::Symbol &lhs, std::vector<lr::Symbol> &rhs, const std::string &line) {
+void PushProduction(
+    std::vector<lr::Production> &productions,
+    lr::Symbol &lhs,
+    std::vector<lr::Symbol> &rhs,
+    const std::string &line
+) {
     if (rhs.empty()) {
         ThrowProductionPresentationException(line);
     }
@@ -87,7 +95,12 @@ std::vector<lr::Production> ParseProductions(const std::string &in_path) {
     return productions;
 }
 
-int Generate(std::size_t lookahead_size, const std::string &in_path, const std::string &out_automaton, const std::string &out_table) {
+int Generate(
+    std::size_t lookahead_size,
+    const std::string &in_path,
+    const std::string &out_automaton,
+    const std::string &out_table
+) {
     std::vector<lr::Production> productions = ParseProductions(in_path);
     std::cout << "Productions parsed successfully\n";
     lr::Grammar grammar{productions, lookahead_size};
@@ -99,13 +112,11 @@ int Generate(std::size_t lookahead_size, const std::string &in_path, const std::
 
     std::ofstream out_automaton_file{out_automaton};
     out_automaton_file << automaton << "\n";
-    std::cout << "LR(" << lookahead_size << ")-automaton is saved to \'"
-              << out_automaton << "\'\n";
+    std::cout << "LR(" << lookahead_size << ")-automaton is saved to \'" << out_automaton << "\'\n";
 
     std::ofstream out_table_file{out_table};
     out_table_file << table << "\n";
-    std::cout << "LR(" << lookahead_size << ")-table is saved to \'" << out_table
-              << "\'\n";
+    std::cout << "LR(" << lookahead_size << ")-table is saved to \'" << out_table << "\'\n";
     return 0;
 }
 
@@ -138,9 +149,8 @@ int main(int argc, char *argv[]) {
 
         std::size_t lookahead_size = options_parsed["lookahead"].as<std::size_t>();
         std::string in_path        = options_parsed["in"].as<std::string>();
-        std::string out_automaton =
-            options_parsed["out-automaton"].as<std::string>();
-        std::string out_table = options_parsed["out-table"].as<std::string>();
+        std::string out_automaton  = options_parsed["out-automaton"].as<std::string>();
+        std::string out_table      = options_parsed["out-table"].as<std::string>();
 
         return Generate(lookahead_size, in_path, out_automaton, out_table);
     } catch (const std::exception &e) {

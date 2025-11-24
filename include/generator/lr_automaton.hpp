@@ -8,9 +8,8 @@ namespace lr {
     struct LRAutomaton {
         struct State {
             std::unordered_set<Item> kernel_items;
-            std::unordered_set<Item>
-                closure_items; // Are saved not to recompute when formatting and
-                               // constructing LRTable
+            std::unordered_set<Item> closure_items; // Are saved not to recompute when formatting
+                                                    // and constructing LRTable
             std::unordered_map<Symbol, std::size_t> transitions = {};
         };
 
@@ -19,7 +18,10 @@ namespace lr {
         // Start state is always state 0, accepting state is always state 1
 
         // Evaluates kernel items of all the GOTO functions for all symbols
-        void FillGotoSets(const std::unordered_set<Item> &items, std::unordered_map<Symbol, std::unordered_set<Item>> &goto_set_by_symbol) const;
+        void FillGotoSets(
+            const std::unordered_set<Item> &items,
+            std::unordered_map<Symbol, std::unordered_set<Item>> &goto_set_by_symbol
+        ) const;
 
         void FillCanonicalItems();
 
