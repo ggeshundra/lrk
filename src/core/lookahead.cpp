@@ -3,7 +3,8 @@
 namespace lr {
 
     bool Lookahead::operator==(const Lookahead &other) const {
-        return symbols == other.symbols && lookahead_size == other.lookahead_size;
+        return symbols == other.symbols &&
+               lookahead_size == other.lookahead_size;
     }
 
     std::size_t Lookahead::GetLookaheadSize() const {
@@ -29,7 +30,8 @@ namespace lr {
     }
 
     std::unordered_set<Lookahead> LookaheadSetsConcat(
-        const std::unordered_set<Lookahead> &first, const std::unordered_set<Lookahead> &second
+        const std::unordered_set<Lookahead> &first,
+        const std::unordered_set<Lookahead> &second
     ) {
         std::unordered_set<Lookahead> result;
         result.reserve(first.size() * std::max<std::size_t>(1, second.size()));
@@ -44,7 +46,9 @@ namespace lr {
 
             for (const Lookahead &second_part : second) {
                 Lookahead concatenated(
-                    lookahead_size, first_part.GetSymbols(), second_part.GetSymbols()
+                    lookahead_size,
+                    first_part.GetSymbols(),
+                    second_part.GetSymbols()
                 );
 
                 result.insert(concatenated);

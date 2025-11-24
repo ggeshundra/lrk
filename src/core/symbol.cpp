@@ -57,7 +57,10 @@ namespace lr {
         return length;
     }
 
-    Symbol::Symbol(const std::string &name, bool is_terminal) :
+    Symbol::Symbol(
+        const std::string &name,
+        bool is_terminal
+    ) :
         name(name),
         is_terminal(is_terminal) {
     }

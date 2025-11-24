@@ -39,24 +39,34 @@ namespace lr {
         // Returns an amount of UTF-8 code points in the name
         std::size_t GetUTF8StringLength() const;
 
-        Symbol(const std::string &name, bool is_terminal = true);
+        Symbol(
+            const std::string &name,
+            bool is_terminal = true
+        );
     };
 
     // https://stackoverflow.com/questions/20511347/a-good-hash-function-for-a-vector
-    template <typename T> void GeneralizedHashMutation(std::size_t &hash, const T &key) {
-        hash ^= std::hash<T>()(key) + 0x9E3779B9 + (hash << 6) + (hash >> 2);
+    template <typename T>
+    void GeneralizedHashMutation(std::size_t &hash, const T &key) {
+        hash ^= std::hash<T>()(key) +
+                0x9E3779B9 +
+                (hash << 6) +
+                (hash >> 2);
     }
 
 } // namespace lr
 
 namespace std {
-    template <> struct hash<lr::Symbol> {
+    template <>
+    struct hash<lr::Symbol> {
         size_t operator()(const lr::Symbol &sym) const noexcept {
-            return hash<string>()(sym.GetName()) ^ hash<bool>()(sym.IsTerminal());
+            return hash<string>()(sym.GetName()) ^
+                   hash<bool>()(sym.IsTerminal());
         }
     };
 
-    template <> struct hash<vector<lr::Symbol>> {
+    template <>
+    struct hash<vector<lr::Symbol>> {
         size_t operator()(const vector<lr::Symbol> &symbols) const noexcept {
             size_t seed = 0;
 
