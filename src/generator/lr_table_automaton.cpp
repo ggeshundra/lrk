@@ -41,7 +41,7 @@ namespace lr {
 
                 const Symbol &sym = item.production->rhs[item.dot_position];
                 // SHIFT
-                if (sym.is_terminal) {
+                if (sym.IsTerminal()) {
                     std::unordered_set<Lookahead> shift_first_set;
                     if (lookahead_size == 0) {
                         shift_first_set.insert({1ul, sym});

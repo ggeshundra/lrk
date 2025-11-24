@@ -12,6 +12,14 @@ namespace lr {
         return epsilon_characters.contains(name);
     }
 
+    const std::string &Symbol::GetName() const {
+        return name;
+    }
+
+    bool Symbol::IsTerminal() const {
+        return is_terminal;
+    }
+
     std::string Symbol::GetNameWithEscaping() const {
         std::string result;
         for (std::uint8_t c : name) { // Safe, since ASCII bytes are < 0x80,

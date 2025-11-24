@@ -60,13 +60,14 @@ std::vector<lr::Production> ParseProductions(const std::string &in_path) {
             continue;
         }
         std::istringstream line_stream(line);
-        lr::Symbol lhs{"placeholder"};
         std::string arrow;
+        std::string lhs_name;
         // Left to right evaluation
-        if (!(line_stream >> lhs.name)) {
+        if (!(line_stream >> lhs_name)) {
             ThrowProductionPresentationException(line);
         }
-        if (lhs.name == "|") {
+        lr::Symbol lhs{lhs_name};
+        if (lhs_name == "|") {
             if (productions.empty()) {
                 ThrowProductionPresentationException(line);
             }
@@ -79,9 +80,9 @@ std::vector<lr::Production> ParseProductions(const std::string &in_path) {
         }
 
         std::vector<lr::Symbol> rhs;
-        lr::Symbol rhs_part{"placeholder"};
-        while (line_stream >> rhs_part.name) {
-            if (rhs_part.name == "|") {
+        std::string rhs_part;
+        while (line_stream >> rhs_part) {
+            if (rhs_part == "|") {
                 PushProduction(productions, lhs, rhs, line);
                 continue;
             }

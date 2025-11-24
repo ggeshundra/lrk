@@ -9,11 +9,11 @@ namespace lr {
     void Grammar::AugmentStartSymbol() {
         std::size_t max_apostrophes          = 0;
         auto detect_conflicting_start_symbol = [](const Symbol &sym) {
-            if (sym.name.empty() || sym.name[0] != 'S') {
+            if (sym.GetName().empty() || sym.GetName()[0] != 'S') {
                 return false;
             }
-            for (std::size_t i = 1; i < sym.name.size(); ++i) {
-                if (sym.name[i] != '\'') {
+            for (std::size_t i = 1; i < sym.GetName().size(); ++i) {
+                if (sym.GetName()[i] != '\'') {
                     return false;
                 }
             }
@@ -21,15 +21,16 @@ namespace lr {
         };
         for (const Symbol &sym : symbols) {
             if (detect_conflicting_start_symbol(sym)) {
-                max_apostrophes = std::max(sym.name.size() - 1, max_apostrophes);
+                max_apostrophes = std::max(sym.GetName().size() - 1, max_apostrophes);
             }
         }
-        Symbol new_start{"S", false};
-        new_start.name.append(max_apostrophes + 1, '\'');
+        std::string new_start_name = "S";
+        new_start_name.append(max_apostrophes + 1, '\'');
+        Symbol new_start{new_start_name, false};
         nonterminals.insert(new_start);
         symbols.insert(new_start);
-        productions[0] = Production{new_start, {start_symbol}, 0};
-        start_symbol   = new_start;
+        productions.push_back(Production{new_start, {start_symbol}, 0});
+        start_symbol = new_start;
     }
 
     std::unordered_set<Item>
@@ -48,7 +49,7 @@ namespace lr {
                 continue;
             }
             const Symbol &nonterm = curr_item.production->rhs[curr_item.dot_position];
-            if (nonterm.is_terminal) {
+            if (nonterm.IsTerminal()) {
                 continue;
             }
 
@@ -117,35 +118,33 @@ namespace lr {
         }
 
         for (const Production &prod : prods) {
-            Symbol nonterm      = prod.lhs;
-            nonterm.is_terminal = false;
+            Symbol nonterm{prod.lhs.GetName(), false};
             nonterminals.insert(nonterm);
         } // This is where we determine non-terminals
         symbols = nonterminals;
 
-        start_symbol             = prods[0].lhs;
-        start_symbol.is_terminal = false;
+        start_symbol = Symbol{prods[0].lhs.GetName(), false};
 
-        productions.push_back(
-            Production{{"placeholder"}, {}, 0}
-        ); // Placeholder for AugmentStartSymbol() production
-
+        std::vector<Production> to_add;
         for (const Production &prod : prods) {
-            Production to_add      = prod;
-            to_add.index           = productions.size();
-            to_add.lhs.is_terminal = false;
-            for (Symbol &sym : to_add.rhs) {
-                sym.is_terminal = false;
-                if (!nonterminals.contains(sym)) {
-                    sym.is_terminal = true;
+            Symbol lhs{prod.lhs.GetName(), false};
+            std::vector<Symbol> rhs;
+            for (const Symbol &sym : prod.rhs) {
+                bool is_terminal = false;
+                if (!nonterminals.contains(Symbol{sym.GetName(), false})) {
+                    is_terminal = true;
                     terminals.insert(sym);
                     symbols.insert(sym);
                 }
+                rhs.push_back(Symbol{sym.GetName(), is_terminal});
             }
-            productions.push_back(to_add);
+            to_add.push_back(Production{lhs, rhs, to_add.size() + 1});
         } // Makes raw productions ready for usage in context of the entire grammar
 
         AugmentStartSymbol();
+        for (const Production &prod : to_add) {
+            productions.push_back(prod);
+        }
 
         for (const Production &prod : productions) {
             productions_derived_from[prod.lhs].push_back(&prod);

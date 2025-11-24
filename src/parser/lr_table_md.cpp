@@ -58,8 +58,8 @@ namespace lr {
                 switch (curr_stage) {
                 case ParseStage::Term: {
                     while (line_stream >> buffer) {
-                        Symbol term{buffer, true};
-                        term.name                 = term.GetNameWithoutEscaping();
+                        Symbol term_escaping{buffer, true};
+                        Symbol term{term_escaping.GetNameWithoutEscaping(), true};
                         std::size_t terminal_code = terminal_encoding.size() + 1;
                         terminal_encoding.insert({term, terminal_code});
                         terminal_decoding.insert({terminal_code, term});
@@ -67,26 +67,27 @@ namespace lr {
                 } break;
                 case ParseStage::Nonterm: {
                     while (line_stream >> buffer) {
-                        Symbol nonterm{buffer, false};
-                        nonterm.name                 = nonterm.GetNameWithoutEscaping();
+                        Symbol nonterm_escaping{buffer, false};
+                        Symbol nonterm{nonterm_escaping.GetNameWithoutEscaping(), false};
                         std::size_t nonterminal_code = nonterminal_encoding.size();
                         nonterminal_encoding.insert({nonterm, nonterminal_code});
                         nonterminal_decoding.insert({nonterminal_code, nonterm});
                     }
                 } break;
                 case ParseStage::Prod: {
-                    Symbol lhs{"placeholder"};
+                    Symbol lhs{""};
                     std::vector<lr::Symbol> rhs;
                     line_stream >> buffer; // [
                     while (line_stream >> buffer) {
-                        Symbol prod_sym{buffer, true};
-                        prod_sym.name        = prod_sym.GetNameWithoutEscaping();
-                        prod_sym.is_terminal = terminal_encoding.contains(prod_sym);
-                        if (lhs.name == "placeholder") {
-                            lhs = prod_sym;
+                        Symbol prod_sym_escaping{buffer, true};
+                        Symbol prod_sym{prod_sym_escaping.GetNameWithoutEscaping(), true};
+                        bool is_terminal = terminal_encoding.contains(prod_sym);
+                        Symbol actual_symbol{prod_sym.GetName(), is_terminal};
+                        if (lhs.GetName().empty()) {
+                            lhs = actual_symbol;
                             line_stream >> buffer; // ->
                         } else {
-                            rhs.push_back(prod_sym);
+                            rhs.push_back(actual_symbol);
                         }
                     }
                     rhs.pop_back(); // ]

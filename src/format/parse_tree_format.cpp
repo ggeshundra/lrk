@@ -22,14 +22,14 @@ namespace lr {
             for (ParseTree::Node *child : curr.node->children) {
                 process_queue.push({nodes, child});
                 out << "  " << nodes++ << " [label=\"" << child->sym << "\"";
-                if (child->sym.is_terminal) {
+                if (child->sym.IsTerminal()) {
                     terminal_nodes_idx.insert(nodes - 1);
                     out << ", fillcolor=lightgreen";
                 }
                 out << "]\n";
                 out << "  " << curr.idx << " -> " << nodes - 1 << "\n";
             }
-            if (!curr.node->sym.is_terminal && curr.node->children.empty()) {
+            if (!curr.node->sym.IsTerminal() && curr.node->children.empty()) {
                 out << "  " << nodes++ << " [label=\"ε\", fillcolor=lightcoral]\n";
                 out << "  " << curr.idx << " -> " << nodes - 1 << "\n";
                 terminal_nodes_idx.insert(nodes - 1);

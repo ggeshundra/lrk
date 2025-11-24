@@ -21,7 +21,7 @@ namespace std {
 
     template <> struct hash<lr::Production> {
         size_t operator()(const lr::Production &prod) const noexcept {
-            size_t h = hash<string>()(prod.lhs.name) ^ hash<size_t>()(prod.index);
+            size_t h = hash<lr::Symbol>()(prod.lhs) ^ hash<size_t>()(prod.index);
             for (const lr::Symbol &sym : prod.rhs) {
                 lr::GeneralizedHashMutation(h, sym);
             }

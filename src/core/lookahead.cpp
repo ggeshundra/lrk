@@ -10,7 +10,7 @@ namespace lr {
         if (only_terminals && symbols.size() >= lookahead_size) {
             return false;
         }
-        if (!sym.is_terminal) {
+        if (!sym.IsTerminal()) {
             only_terminals = false;
         }
         symbols.push_back(sym);

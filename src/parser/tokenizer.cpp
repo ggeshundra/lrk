@@ -50,7 +50,8 @@ namespace lr {
     Tokenizer::Tokenizer(const std::unordered_set<Symbol> &terminals) : trie_root(new TrieNode) {
         for (const Symbol &term : terminals) {
             TrieNode *curr_node = trie_root;
-            for (std::uint8_t c : term.name) {
+            std::string name    = term.GetName();
+            for (std::uint8_t c : name) {
                 if (!curr_node->children.contains(c)) {
                     curr_node->children[c] = new TrieNode;
                 }

@@ -9,7 +9,7 @@ namespace lr {
 
     // A simple wrapper with convenient functions for strings, categorized as atomic
     // tokens - terminals and nonterminals.
-    struct Symbol {
+    class Symbol {
         std::string name;
         bool is_terminal = true;
 
@@ -20,10 +20,15 @@ namespace lr {
             "ε", "ɛ", "ϵ", "ⲉ", "𝛆", "𝛜", "𝜀", "𝜖", "𝜺", "𝝐", "𝝴", "𝞊", "𝞮", "𝟄"
         };
 
+      public:
         bool operator==(const Symbol &other) const;
 
         // Whether this symbol name is exactly one of epsilon_characters
         bool IsEpsilon() const;
+
+        const std::string &GetName() const;
+
+        bool IsTerminal() const;
 
         // Get an escaped name of the Symbol for safe output in md and dot formats
         std::string GetNameWithEscaping() const;
@@ -47,7 +52,7 @@ namespace lr {
 namespace std {
     template <> struct hash<lr::Symbol> {
         size_t operator()(const lr::Symbol &sym) const noexcept {
-            return hash<string>()(sym.name) ^ hash<bool>()(sym.is_terminal);
+            return hash<string>()(sym.GetName()) ^ hash<bool>()(sym.IsTerminal());
         }
     };
 
