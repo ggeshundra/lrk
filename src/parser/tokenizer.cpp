@@ -10,7 +10,7 @@ namespace lr {
         }
     }
 
-    auto Tokenizer::Tokenize(const std::string &input) const -> std::vector<Token> {
+    std::vector<Tokenizer::Token> Tokenizer::Tokenize(const std::string &input) const {
         TrieNode *curr_node = trie_root;
         std::vector<Token> result;
         std::invalid_argument exception{

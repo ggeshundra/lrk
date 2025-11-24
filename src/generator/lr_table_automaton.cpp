@@ -4,15 +4,16 @@
 namespace lr {
 
     void LRTable::FillTables(const LRAutomaton &automaton) {
-        const Grammar &grammar = automaton.grammar;
+        const Grammar &grammar = automaton.GetGrammar();
+        const auto &states     = automaton.GetStates();
         // ACCEPT
         action_table[1][GetActionColumn({lookahead_size})] = ActionCell{ActionType::Accept};
 
-        Item accept_item         = *automaton.states[0].kernel_items.begin();
+        Item accept_item         = *states[0].kernel_items.begin();
         accept_item.dot_position = 1;
 
-        for (std::size_t row = 0; row < automaton.states.size(); ++row) {
-            const LRAutomaton::State &state = automaton.states[row];
+        for (std::size_t row = 0; row < states.size(); ++row) {
+            const auto &state = states[row];
             for (const Item &item : state.closure_items) {
                 if (item == accept_item) {
                     continue;
@@ -69,9 +70,11 @@ namespace lr {
     }
 
     LRTable::LRTable(const LRAutomaton &automaton) :
-        productions(automaton.grammar.productions),
-        lookahead_size(automaton.grammar.lookahead_size) {
-        const Grammar &grammar = automaton.grammar;
+        productions(automaton.GetGrammar().productions),
+        lookahead_size(automaton.GetGrammar().lookahead_size) {
+        const Grammar &grammar = automaton.GetGrammar();
+        std::size_t rows       = automaton.GetStates().size();
+
         for (const Symbol &term : grammar.terminals) {
             std::size_t terminal_code = terminal_encoding.size() + 1;
             terminal_encoding.insert({term, terminal_code});
@@ -83,12 +86,8 @@ namespace lr {
             nonterminal_decoding.insert({nonterminal_code, nonterm});
         }
 
-        action_table.resize(
-            automaton.states.size(), std::vector<ActionCell>(FindActionColumnsAmount())
-        );
-        goto_table.resize(
-            automaton.states.size(), std::vector<GotoCell>(grammar.nonterminals.size())
-        );
+        action_table.resize(rows, std::vector<ActionCell>(FindActionColumnsAmount()));
+        goto_table.resize(rows, std::vector<GotoCell>(grammar.nonterminals.size()));
 
         FillTables(automaton);
     }

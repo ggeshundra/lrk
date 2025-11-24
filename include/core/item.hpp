@@ -1,5 +1,6 @@
 #pragma once
 
+#include "lookahead.hpp"
 #include "production.hpp"
 
 namespace lr {

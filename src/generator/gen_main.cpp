@@ -8,15 +8,12 @@
 
 auto ParseArguments(int argc, char **argv) {
     cxxopts::Options options("LRGen", "Generator of LR compiler");
-    options.add_options()("l,lookahead", "Lookahead size", cxxopts::value<std::size_t>()->default_value("1"))(
-        "in", "Path to input file with grammar productions in specified format", cxxopts::value<std::string>()
-    )(
-        "out-automaton", "Path to output file with LR automaton in dot format", cxxopts::value<std::string>()->default_value("lr-aut.dot")
-    )(
-        "out-table", "Path to output file with LR table in md format", cxxopts::value<std::string>()->default_value("lr-table.md")
-    )(
-        "h,help", "Print help page"
-    );
+    options.add_options()
+    ("l,lookahead", "Lookahead size", cxxopts::value<std::size_t>()->default_value("1"))
+    ("in", "Path to input file with grammar productions in specified format", cxxopts::value<std::string>())
+    ("out-automaton", "Path to output file with LR automaton in dot format", cxxopts::value<std::string>()->default_value("lr-aut.dot"))
+    ("out-table", "Path to output file with LR table in md format", cxxopts::value<std::string>()->default_value("lr-table.md"))
+    ("h,help", "Print help page");
     return options.parse(argc, argv);
 }
 

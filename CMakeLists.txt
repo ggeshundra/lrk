@@ -42,6 +42,7 @@ endif()
 
 add_executable(lrgen
   src/core/symbol.cpp
+  src/core/lookahead.cpp
   src/core/production.cpp
   src/core/item.cpp
   src/generator/first_set_container.cpp
@@ -57,6 +58,7 @@ add_executable(lrgen
 
 add_executable(lr
   src/core/symbol.cpp
+  src/core/lookahead.cpp
   src/core/production.cpp
   src/core/lr_table.cpp
   src/parser/lr_table_md.cpp

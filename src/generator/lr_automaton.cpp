@@ -46,6 +46,13 @@ namespace lr {
         }
     }
 
+    const Grammar &LRAutomaton::GetGrammar() const {
+        return grammar;
+    }
+    const std::vector<LRAutomaton::State> &LRAutomaton::GetStates() const {
+        return states;
+    }
+
     LRAutomaton::LRAutomaton(const Grammar &grammar) : grammar(grammar) {
         FillCanonicalItems();
     }
