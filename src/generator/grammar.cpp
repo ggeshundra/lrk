@@ -56,7 +56,8 @@ namespace lr {
             ItemNoLookahead production_suffix{curr_item.production, curr_item.dot_position + 1};
             // For items [ A -> α • B β | w] returns FIRST(β) w
             std::unordered_set<Lookahead> possible_lookaheads = LookaheadSetsConcat(
-                first_set_container.first_set_by_suffix.at(production_suffix), curr_item.lookaheads
+                first_set_container.FirstOfSuffix(production_suffix),
+                curr_item.lookaheads
             );
 
             for (const Production *prod : productions_derived_from.at(nonterm)) {

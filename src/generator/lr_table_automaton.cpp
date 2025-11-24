@@ -46,7 +46,7 @@ namespace lr {
                     if (lookahead_size == 0) {
                         shift_first_set.insert({1ul, sym});
                     } else {
-                        shift_first_set = grammar.GetFirstSetContainer().first_set_by_suffix.at(
+                        shift_first_set = grammar.GetFirstSetContainer().FirstOfSuffix(
                             {item.production, item.dot_position}
                         );
                         shift_first_set = LookaheadSetsConcat(shift_first_set, item.lookaheads);
