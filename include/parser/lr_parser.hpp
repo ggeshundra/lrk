@@ -23,15 +23,15 @@ namespace lr {
 
         void Prepare(
             const LRTable &table,
-            const std::vector<Tokenizer::Token> &symbols
+            const std::vector<Tokenizer::Token> &tokens
         ) const;
 
-        void ReadAnotherToken(const std::vector<Tokenizer::Token> &symbols) const;
+        void ReadAnotherToken(const std::vector<Tokenizer::Token> &tokens) const;
 
       public:
         ParseTree Parse(
             const LRTable &table,
-            const std::vector<Tokenizer::Token> &symbols
+            const std::vector<Tokenizer::Token> &tokens
         ) const;
     };
 

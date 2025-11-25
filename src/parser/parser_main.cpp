@@ -44,8 +44,8 @@ int Parse(const std::string &in_path, const std::string &out_path) {
     std::string line;
     std::getline(std::cin, line);
 
-    std::vector<lr::Tokenizer::Token> symbols = tokenizer.Tokenize(line);
-    lr::ParseTree parse_tree                  = parser.Parse(table, symbols);
+    std::vector<lr::Tokenizer::Token> tokens = tokenizer.Tokenize(line);
+    lr::ParseTree parse_tree                 = parser.Parse(table, tokens);
     std::cout << "Parse tree constructed\n";
 
     std::ofstream out_parse_tree_file(out_path);

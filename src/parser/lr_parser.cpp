@@ -7,7 +7,7 @@ namespace lr {
 
     void LRParser::Prepare(
         const LRTable &table,
-        const std::vector<Tokenizer::Token> &symbols
+        const std::vector<Tokenizer::Token> &tokens
     ) const {
         while (!stack.empty()) {
             stack.pop();
@@ -19,21 +19,21 @@ namespace lr {
         right_border            = 0;
         translation_left_border = 1;
 
-        if (!symbols.empty()) {
-            translation_left_border += symbols[0].whitespaces_before;
+        if (!tokens.empty()) {
+            translation_left_border += tokens[0].whitespaces_before;
         }
 
         lookahead = Lookahead{actual_read_size};
-        for (; right_border < symbols.size() &&
+        for (; right_border < tokens.size() &&
                right_border < actual_read_size;
              ++right_border) {
-            lookahead.GetSymbols().push_back(symbols[right_border].sym);
+            lookahead.GetSymbols().push_back(tokens[right_border].sym);
         }
     }
 
-    void LRParser::ReadAnotherToken(const std::vector<Tokenizer::Token> &symbols) const {
-        if (right_border < symbols.size()) {
-            lookahead.GetSymbols().push_back(symbols[right_border].sym);
+    void LRParser::ReadAnotherToken(const std::vector<Tokenizer::Token> &tokens) const {
+        if (right_border < tokens.size()) {
+            lookahead.GetSymbols().push_back(tokens[right_border].sym);
         }
         if (lookahead.GetSymbols().empty()) {
             throw std::runtime_error{
@@ -41,29 +41,29 @@ namespace lr {
             };
         }
 
-        translation_left_border += symbols[left_border].sym.GetUTF8StringLength();
+        translation_left_border += tokens[left_border].sym.GetUTF8StringLength();
         lookahead.GetSymbols().pop_front();
 
         ++left_border;
         ++right_border;
 
-        if (left_border < symbols.size()) {
-            translation_left_border += symbols[left_border].whitespaces_before;
+        if (left_border < tokens.size()) {
+            translation_left_border += tokens[left_border].whitespaces_before;
         }
     }
 
     ParseTree LRParser::Parse(
         const LRTable &table,
-        const std::vector<Tokenizer::Token> &symbols
+        const std::vector<Tokenizer::Token> &tokens
     ) const {
-        Prepare(table, symbols);
+        Prepare(table, tokens);
 
         ParseTree parse_tree;
         bool should_read = false;
 
         while (true) {
             if (should_read) {
-                ReadAnotherToken(symbols);
+                ReadAnotherToken(tokens);
             }
 
             std::size_t action_column = table.GetActionColumn(lookahead);

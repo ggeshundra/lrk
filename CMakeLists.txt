@@ -98,11 +98,20 @@ if (TESTS)
     src/format/core_format.cpp
     src/format/automata_format.cpp
     src/format/table_format.cpp
+    src/format/parse_tree_format.cpp
+    src/parser/lr_table_md.cpp
+    src/parser/parse_tree.cpp
+    src/parser/tokenizer.cpp
+    src/parser/lr_parser.cpp
 
     tests/test_first_set.cpp
     tests/test_grammar.cpp
     tests/test_automaton.cpp
     tests/test_automaton_table.cpp
+    tests/test_md_table.cpp
+    tests/test_parse_tree.cpp
+    tests/test_tokenizer.cpp
+    tests/test_parser.cpp
   )
 
   target_link_libraries(lr-tests PRIVATE gtest_main)
