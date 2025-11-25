@@ -14,7 +14,7 @@ namespace lr {
         }
         stack.push({Symbol{"placeholder"}, 0});
 
-        actual_read_size        = std::max(1UL, table.lookahead_size);
+        actual_read_size        = std::max(1UL, table.GetLookaheadSize());
         left_border             = 0;
         right_border            = 0;
         translation_left_border = 1;
@@ -66,9 +66,10 @@ namespace lr {
                 ReadAnotherToken(symbols);
             }
 
-            std::size_t action_column              = table.GetActionColumn(lookahead);
-            std::size_t curr_state                 = stack.top().state;
-            const LRTable::ActionCell &action_cell = table.action_table[curr_state][action_column];
+            std::size_t action_column = table.GetActionColumn(lookahead);
+            std::size_t curr_state    = stack.top().state;
+            const LRTable::ActionCell &action_cell =
+                table.GetActionCell(curr_state, action_column);
 
             switch (action_cell.action_type) {
             case LRTable::ActionType::Accept: {
@@ -89,15 +90,16 @@ namespace lr {
             }
             case LRTable::ActionType::Reduce: {
                 std::size_t prod_idx   = action_cell.action_number;
-                const Production &prod = table.productions[prod_idx];
+                const Production &prod = table.GetProductions()[prod_idx];
 
                 for (std::size_t i = 0; i < prod.GetRHS().size(); ++i) {
                     stack.pop();
                 }
 
-                curr_state                         = stack.top().state;
-                std::size_t goto_column            = table.nonterminal_encoding.at(prod.GetLHS());
-                const LRTable::GotoCell &goto_cell = table.goto_table[curr_state][goto_column];
+                curr_state              = stack.top().state;
+                std::size_t goto_column = table.GetGotoColumn(prod.GetLHS());
+                const LRTable::GotoCell &goto_cell =
+                    table.GetGotoCell(curr_state, goto_column);
 
                 stack.push({prod.GetLHS(), goto_cell.goto_state});
                 parse_tree.ApplyProduction(prod);

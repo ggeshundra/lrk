@@ -11,7 +11,8 @@ namespace lr {
     // tokens - terminals and nonterminals.
     class Symbol {
         std::string name;
-        bool is_terminal = true;
+        bool is_terminal = true; // Is actually initialized and stops being raw
+                                 // in the Grammar constructor
 
         inline static const std::unordered_set<std::uint8_t> escaping_characters{
             '\\', '\"', '|', '{', '}', '[', ']', '<', '>'

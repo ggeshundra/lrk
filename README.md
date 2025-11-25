@@ -27,6 +27,27 @@ You must have `CMake` and `C++23` compiler preinstalled.
 
 This will generate 2 executables in `./bin` directory: `./bin/lrgen` and `./bin/lr`
 
+To build the executables with sanitizers and extra debugging instead use this command
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+```
+
+A mutually exclusive option is to build with `lr-tests` executable for testing and coverage report.
+
+```bash
+cmake -S . -B build -TESTS=On
+cmake --build build
+cmake --build build --target tests
+```
+
+Then the coverage file `coverage.html` will appear in the `build/` directory
+
+```bash
+google-chrome ./build/coverage.html
+```
+
 ### `LRGen`
 
 `LRGen` executable generates the `LR-k Automaton` and the `LR-k Table`. `Automaton` is output in `dot` format and can be examined at `https://dreampuf.github.io/GraphvizOnline`. `Table` is output in `md` format.

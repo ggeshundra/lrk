@@ -7,7 +7,8 @@ namespace lr {
     class Production {
         Symbol lhs;
         std::vector<Symbol> rhs;
-        std::size_t index;
+        std::size_t index; // Is actually initialized and stops being raw
+                           // in the Grammar constructor
 
       public:
         bool operator==(const Production &other) const;

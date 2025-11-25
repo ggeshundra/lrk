@@ -15,6 +15,10 @@ namespace lr {
         return !(*this == other);
     }
 
+    bool LRTable::GotoCell::operator==(const GotoCell &other) const {
+        return goto_state == other.goto_state;
+    }
+
     std::size_t LRTable::FindActionColumnsAmount() const {
         std::size_t columns = 1;
         std::size_t power   = terminal_encoding.size();
@@ -38,6 +42,10 @@ namespace lr {
         }
 
         return column;
+    }
+
+    std::size_t LRTable::GetGotoColumn(const Symbol &sym) const {
+        return nonterminal_encoding.at(sym);
     }
 
     Lookahead LRTable::GetActionLookahead(std::size_t column) const {
@@ -73,6 +81,28 @@ namespace lr {
         }
 
         return terminals;
+    }
+
+    std::size_t LRTable::GetLookaheadSize() const {
+        return lookahead_size;
+    }
+
+    const LRTable::ActionCell &LRTable::GetActionCell(
+        std::size_t row,
+        std::size_t column
+    ) const {
+        return action_table[row][column];
+    }
+
+    const LRTable::GotoCell &LRTable::GetGotoCell(
+        std::size_t row,
+        std::size_t column
+    ) const {
+        return goto_table[row][column];
+    }
+
+    const std::vector<Production> &LRTable::GetProductions() const {
+        return productions;
     }
 
 } // namespace lr

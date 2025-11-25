@@ -42,7 +42,10 @@ namespace lr {
     Grammar::GetClosure(
         const std::unordered_set<Item> &kernel_items
     ) const {
-        std::unordered_map<ItemNoLookahead, std::unordered_set<Lookahead>> lookaheads_by_item;
+        std::unordered_map<
+            ItemNoLookahead,
+            std::unordered_set<Lookahead>>
+            lookaheads_by_item;
         std::queue<Item> to_process;
         for (const Item &item : kernel_items) {
             lookaheads_by_item[{item.production, item.dot_position}] = item.lookaheads;

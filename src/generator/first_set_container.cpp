@@ -24,11 +24,14 @@ namespace lr {
 
                 for (const Symbol &sym : rhs) {
                     found_lookaheads = LookaheadSetsConcat(
-                        found_lookaheads, first_set_by_symbol[sym]
+                        found_lookaheads,
+                        first_set_by_symbol[sym]
                     );
                 }
+
                 for (const Lookahead &lookahead : found_lookaheads) {
-                    bool new_key = first_set_by_symbol[prod.GetLHS()].insert(lookahead).second;
+                    bool new_key =
+                        first_set_by_symbol[prod.GetLHS()].insert(lookahead).second;
                     if (new_key) {
                         changed = true;
                     }

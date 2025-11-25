@@ -12,6 +12,23 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
 include(FetchContent)
 
+option(TESTS "Enable tests and coverage" OFF)
+
+if (TESTS)
+  message("Building with tests and coverage")
+  add_compile_options(-O0 -g --coverage)
+  add_link_options(--coverage)
+endif()
+
+if (CMAKE_BUILD_TYPE MATCHES "Debug" AND NOT TESTS)
+  message("Building with sanitizers")
+  set(SANITIZERS -fsanitize=address,undefined)
+  set(WARNINGS -Wall -Wextra -Wpedantic -Werror)
+
+  add_compile_options(${SANITIZERS} -g ${WARNINGS} )
+  add_link_options(${SANITIZERS} -g)
+endif()
+
 message("Downloading the required external libraries...")
 
 FetchContent_Declare(
@@ -22,23 +39,16 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(cxxopts)
 
-FetchContent_Declare(
-  googletest
-  GIT_REPOSITORY https://github.com/google/googletest
-  GIT_TAG        v1.17.0
-)
-FetchContent_MakeAvailable(googletest)
-
+if (TESTS)
+  FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest
+    GIT_TAG        v1.17.0
+  )
+  FetchContent_MakeAvailable(googletest)
+endif()
 
 message("Success!")
-
-if (CMAKE_BUILD_TYPE MATCHES "Debug")
-  set(SANITIZERS -fsanitize=address,undefined)
-  set(WARNINGS -Wall -Wextra -Wpedantic -Werror)
-
-  add_compile_options(${SANITIZERS} -g ${WARNINGS} )
-  add_link_options(${SANITIZERS} -g)
-endif()
 
 add_executable(lrgen
   src/core/symbol.cpp
@@ -70,20 +80,56 @@ add_executable(lr
   src/parser/parser_main.cpp
 )
 
-# add_executable(lr-tests
-#   src/core/symbol.cpp
-#   src/core/production.cpp
-#   src/core/item.cpp
-#   src/generator/first_set_container.cpp
-  
-#   tests/test_first_set.cpp
-# )
-
 target_link_libraries(lrgen PRIVATE cxxopts)
 target_link_libraries(lr PRIVATE cxxopts)
 
-# target_link_libraries(lr-tests PRIVATE gtest_main)
+if (TESTS)
 
-# enable_testing()
-# include(GoogleTest)
-# gtest_discover_tests(lr-tests)
+  add_executable(lr-tests
+    src/core/symbol.cpp
+    src/core/production.cpp
+    src/core/lookahead.cpp
+    src/core/item.cpp
+    src/core/lr_table.cpp
+    src/generator/first_set_container.cpp
+    src/generator/grammar.cpp
+    src/generator/lr_automaton.cpp
+    src/generator/lr_table_automaton.cpp
+    src/format/core_format.cpp
+    src/format/automata_format.cpp
+    src/format/table_format.cpp
+
+    tests/test_first_set.cpp
+    tests/test_grammar.cpp
+    tests/test_automaton.cpp
+    tests/test_automaton_table.cpp
+  )
+
+  target_link_libraries(lr-tests PRIVATE gtest_main)
+
+  enable_testing()
+  include(GoogleTest)
+  gtest_discover_tests(lr-tests)
+
+  find_program(GCOVR_EXE gcovr)
+
+  if (GCOVR_EXE)
+    add_custom_target(tests
+      COMMAND ${CMAKE_CTEST_COMMAND}
+      COMMAND ${GCOVR_EXE}
+        -r ${CMAKE_SOURCE_DIR}
+        --exclude ".*${CMAKE_BINARY_DIR}/_deps.*"
+        --exclude ".*googletest-src.*"
+        --exclude ".*cxxopts-src.*"
+        --exclude ".*tests.*"
+        --html --html-details -o ${CMAKE_BINARY_DIR}/coverage.html
+        --print-summary
+      WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+      COMMENT "Running tests and generating coverage report (coverage.html)"
+      VERBATIM
+    )
+  else()
+    message("Install gcovr to use coverage.")
+  endif()
+
+endif()

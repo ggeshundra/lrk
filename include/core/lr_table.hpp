@@ -14,6 +14,7 @@ namespace lr {
     class LRAutomaton;
 
     class LRTable {
+      public:
         enum class ActionType { Shift,
                                 Reduce,
                                 Accept,
@@ -30,8 +31,11 @@ namespace lr {
 
         struct GotoCell {
             std::size_t goto_state = -1;
+
+            bool operator==(const GotoCell &other) const;
         };
 
+      private:
         std::vector<std::vector<ActionCell>> action_table;
         std::vector<std::vector<GotoCell>> goto_table;
         std::unordered_map<Symbol, std::size_t> terminal_encoding;    // 1-Indexation
@@ -42,16 +46,6 @@ namespace lr {
         std::size_t lookahead_size;
 
         void UpdateCell(ActionCell &dst, ActionCell src) const;
-
-        std::size_t FindActionColumnsAmount() const;
-
-        // Encode a lookahead sequence of terminals into a column in the ACTION table.
-        // Is used in LRGen. 0 is $^k
-        std::size_t GetActionColumn(const Lookahead &lookahead) const;
-
-        // Decode a column index from the ACTION table into a lookahead sequence of
-        // terminals. Is used in LR. 0 is $^k
-        Lookahead GetActionLookahead(std::size_t column) const;
 
         // LRGen exclusive
         void AutomatonFillReduceAction(
@@ -93,9 +87,35 @@ namespace lr {
 
       public:
         friend std::ostream &operator<<(std::ostream &out, const LRTable &table);
-        friend class LRParser;
+
+        std::size_t FindActionColumnsAmount() const;
+
+        // Encode a lookahead sequence of terminals into a column in the ACTION table.
+        // Is used in LRGen. 0 is $^k
+        std::size_t GetActionColumn(const Lookahead &lookahead) const;
+
+        // Encode a nonterminal Symbol into a column in the GOTO table.
+        std::size_t GetGotoColumn(const Symbol &sym) const;
+
+        // Decode a column index from the ACTION table into a lookahead sequence of
+        // terminals. Is used in LR. 0 is $^k
+        Lookahead GetActionLookahead(std::size_t column) const;
 
         std::unordered_set<Symbol> GetTerminals() const;
+
+        std::size_t GetLookaheadSize() const;
+
+        const ActionCell &GetActionCell(
+            std::size_t row,
+            std::size_t column
+        ) const;
+
+        const GotoCell &GetGotoCell(
+            std::size_t row,
+            std::size_t column
+        ) const;
+
+        const std::vector<Production> &GetProductions() const;
 
         // LRGen exclusive
         LRTable(const Grammar &grammar, const LRAutomaton &automaton);

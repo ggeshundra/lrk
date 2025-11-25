@@ -62,7 +62,8 @@ namespace lr {
         const FirstSetContainer &first = grammar.GetFirstSetContainer();
         const auto &states             = automaton.GetStates();
         // ACCEPT
-        action_table[1][GetActionColumn({lookahead_size})] = ActionCell{ActionType::Accept};
+        action_table[1][GetActionColumn({lookahead_size})] =
+            ActionCell{ActionType::Accept};
 
         Item accept_item         = *states[0].kernel_items.begin();
         accept_item.dot_position = 1;
