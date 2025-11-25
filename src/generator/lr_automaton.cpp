@@ -24,7 +24,7 @@ namespace lr {
         }
     }
 
-    void LRAutomaton::FillCanonicalItems() {
+    void LRAutomaton::FillCanonicalItems(const Grammar &grammar) {
         Item start_item{
             &grammar.GetProductions()[0],
             0,
@@ -77,16 +77,12 @@ namespace lr {
         }
     }
 
-    const Grammar &LRAutomaton::GetGrammar() const {
-        return grammar;
-    }
     const std::vector<LRAutomaton::State> &LRAutomaton::GetStates() const {
         return states;
     }
 
-    LRAutomaton::LRAutomaton(const Grammar &grammar) :
-        grammar(grammar) {
-        FillCanonicalItems();
+    LRAutomaton::LRAutomaton(const Grammar &grammar) {
+        FillCanonicalItems(grammar);
     }
 
 } // namespace lr

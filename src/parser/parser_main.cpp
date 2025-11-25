@@ -37,7 +37,7 @@ int Parse(const std::string &in_path, const std::string &out_path) {
     std::unordered_set<lr::Symbol> terminals = table.GetTerminals();
     lr::Tokenizer tokenizer{terminals};
     std::cout << "Tokenizer constructed\n";
-    lr::LRParser parser{table};
+    lr::LRParser parser;
     std::cout << "Parser constructed\n";
 
     std::cout << "Please, enter a line to be parsed:\n";
@@ -45,7 +45,7 @@ int Parse(const std::string &in_path, const std::string &out_path) {
     std::getline(std::cin, line);
 
     std::vector<lr::Tokenizer::Token> symbols = tokenizer.Tokenize(line);
-    lr::ParseTree parse_tree                  = parser.Parse(symbols);
+    lr::ParseTree parse_tree                  = parser.Parse(table, symbols);
     std::cout << "Parse tree constructed\n";
 
     std::ofstream out_parse_tree_file(out_path);

@@ -58,8 +58,8 @@ namespace lr {
         }
     }
 
-    void LRTable::FillTables(const LRAutomaton &automaton) {
-        const FirstSetContainer &first = automaton.GetGrammar().GetFirstSetContainer();
+    void LRTable::FillTables(const Grammar &grammar, const LRAutomaton &automaton) {
+        const FirstSetContainer &first = grammar.GetFirstSetContainer();
         const auto &states             = automaton.GetStates();
         // ACCEPT
         action_table[1][GetActionColumn({lookahead_size})] = ActionCell{ActionType::Accept};
@@ -96,11 +96,10 @@ namespace lr {
         }
     }
 
-    LRTable::LRTable(const LRAutomaton &automaton) :
-        productions(automaton.GetGrammar().GetProductions()),
-        lookahead_size(automaton.GetGrammar().GetLookaheadSize()) {
-        const Grammar &grammar = automaton.GetGrammar();
-        std::size_t rows       = automaton.GetStates().size();
+    LRTable::LRTable(const Grammar &grammar, const LRAutomaton &automaton) :
+        productions(grammar.GetProductions()),
+        lookahead_size(grammar.GetLookaheadSize()) {
+        std::size_t rows = automaton.GetStates().size();
 
         for (const Symbol &term : grammar.GetTerminals()) {
             std::size_t terminal_code = terminal_encoding.size() + 1;
@@ -122,7 +121,7 @@ namespace lr {
             std::vector<GotoCell>(grammar.GetNonterminals().size())
         );
 
-        FillTables(automaton);
+        FillTables(grammar, automaton);
     }
 
 } // namespace lr

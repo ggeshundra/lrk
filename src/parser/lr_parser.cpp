@@ -2,53 +2,68 @@
 
 #include <algorithm>
 #include <sstream>
-#include <stack>
 
 namespace lr {
 
-    ParseTree LRParser::Parse(const std::vector<Tokenizer::Token> &symbols) const {
-        std::stack<StackObject> stack;
+    void LRParser::Prepare(
+        const LRTable &table,
+        const std::vector<Tokenizer::Token> &symbols
+    ) const {
+        while (!stack.empty()) {
+            stack.pop();
+        }
         stack.push({Symbol{"placeholder"}, 0});
 
-        std::size_t actual_read_size        = std::max(1UL, table.lookahead_size);
-        std::size_t left_border             = 0;
-        std::size_t right_border            = 0;
-        std::size_t translation_left_border = 1;
+        actual_read_size        = std::max(1UL, table.lookahead_size);
+        left_border             = 0;
+        right_border            = 0;
+        translation_left_border = 1;
 
         if (!symbols.empty()) {
             translation_left_border += symbols[0].whitespaces_before;
         }
 
-        Lookahead lookahead{actual_read_size};
+        lookahead = Lookahead{actual_read_size};
         for (; right_border < symbols.size() &&
                right_border < actual_read_size;
              ++right_border) {
             lookahead.GetSymbols().push_back(symbols[right_border].sym);
         }
+    }
+
+    void LRParser::ReadAnotherToken(const std::vector<Tokenizer::Token> &symbols) const {
+        if (right_border < symbols.size()) {
+            lookahead.GetSymbols().push_back(symbols[right_border].sym);
+        }
+        if (lookahead.GetSymbols().empty()) {
+            throw std::runtime_error{
+                "Parse error - missing tokens at the end of the line"
+            };
+        }
+
+        translation_left_border += symbols[left_border].sym.GetUTF8StringLength();
+        lookahead.GetSymbols().pop_front();
+
+        ++left_border;
+        ++right_border;
+
+        if (left_border < symbols.size()) {
+            translation_left_border += symbols[left_border].whitespaces_before;
+        }
+    }
+
+    ParseTree LRParser::Parse(
+        const LRTable &table,
+        const std::vector<Tokenizer::Token> &symbols
+    ) const {
+        Prepare(table, symbols);
 
         ParseTree parse_tree;
         bool should_read = false;
 
         while (true) {
             if (should_read) {
-                if (right_border < symbols.size()) {
-                    lookahead.GetSymbols().push_back(symbols[right_border].sym);
-                }
-                if (lookahead.GetSymbols().empty()) {
-                    throw std::runtime_error{
-                        "Parse error - missing tokens at the end of the line"
-                    };
-                }
-
-                translation_left_border += symbols[left_border].sym.GetUTF8StringLength();
-                lookahead.GetSymbols().pop_front();
-
-                ++left_border;
-                ++right_border;
-
-                if (left_border < symbols.size()) {
-                    translation_left_border += symbols[left_border].whitespaces_before;
-                }
+                ReadAnotherToken(symbols);
             }
 
             std::size_t action_column              = table.GetActionColumn(lookahead);
@@ -107,9 +122,6 @@ namespace lr {
             }
         }
         return parse_tree; // doesn't reach here
-    }
-
-    LRParser::LRParser(const LRTable &table) : table(table) {
     }
 
 } // namespace lr

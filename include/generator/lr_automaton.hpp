@@ -13,7 +13,6 @@ namespace lr {
             std::unordered_map<Symbol, std::size_t> transitions;
         };
 
-        const Grammar &grammar;
         std::vector<State> states;
         // Start state is always state 0, accepting state is always state 1
 
@@ -25,12 +24,10 @@ namespace lr {
                 std::unordered_set<Item>> &goto_set_by_symbol
         );
 
-        void FillCanonicalItems();
+        void FillCanonicalItems(const Grammar &grammar);
 
       public:
         friend std::ostream &operator<<(std::ostream &out, const LRAutomaton &automaton);
-
-        const Grammar &GetGrammar() const;
 
         const std::vector<State> &GetStates() const;
 

@@ -123,7 +123,7 @@ int Generate(
     std::cout << "Grammar analyzed\n";
     lr::LRAutomaton automaton{grammar};
     std::cout << "Automaton constructed\n";
-    lr::LRTable table{automaton};
+    lr::LRTable table{grammar, automaton};
     std::cout << "Table constructed\n";
 
     std::ofstream out_automaton_file{out_automaton};
